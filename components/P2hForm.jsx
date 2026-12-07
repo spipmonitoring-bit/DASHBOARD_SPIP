@@ -100,7 +100,7 @@ export default function P2hForm({ unit, tpl, today, yesterday, todayLog }) {
         localStorage.setItem('spip_name', name.trim());
         localStorage.setItem('p2h_shift', shift);
       } catch {}
-      setDone({ status: data.status, rusak: data.rusak, nrp: cleanNrp, name: name.trim(), date, shift });
+      setDone({ status: data.status, rusak: data.rusak, nrp: cleanNrp, name: name.trim(), date, shift, meter: meter.trim() });
       window.scrollTo({ top: 0, behavior: 'smooth' });
     } catch {
       setErr('Tidak bisa terhubung. Periksa sinyal lalu coba lagi.');
@@ -149,7 +149,9 @@ export default function P2hForm({ unit, tpl, today, yesterday, todayLog }) {
             <dl className="ck-summary">
               <div><dt>Unit</dt><dd>{unit.kode} · {tpl.name}</dd></div>
               <div><dt>Tanggal</dt><dd>{fmtDate(done.date)} · {done.shift}</dd></div>
-              <div><dt>Operator</dt><dd>{done.name} · NRP {done.nrp}</dd></div>
+              <div><dt>Nama operator</dt><dd>{done.name}</dd></div>
+              <div><dt>NRP</dt><dd>{done.nrp}</dd></div>
+              {tpl.meter ? <div><dt>{tpl.meter}</dt><dd>{done.meter || '–'}</dd></div> : null}
             </dl>
             <button type="button" className="ck-btn ghost" onClick={again}>Isi P2H lagi</button>
           </section>
