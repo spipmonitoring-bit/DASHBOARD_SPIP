@@ -20,7 +20,7 @@ export default function QrCard({ r, url, shortUrl }) {
         <span className="qr-hint noprint">Tekan untuk unduh</span>
         <div className="qr-img" dangerouslySetInnerHTML={{ __html: r.svg }} />
         <figcaption>
-          <KatBadge kategori={r.kategori} />
+          {r.badge ? <span className="kat kat-none">{r.badge}</span> : <KatBadge kategori={r.kategori} />}
           {r.kode_aset ? <b className="qr-kode">{r.kode_aset}</b> : null}
           <strong>{r.detail_jenis || r.jenis}</strong>
           <span>{r.lokasi}</span>
@@ -35,11 +35,11 @@ export default function QrCard({ r, url, shortUrl }) {
               <button type="button" className="btn sm" onClick={() => setOpen(false)}>Tutup</button>
             </div>
             <div className="qr-pick">
-              <div className="muted small">{r.kategori} · {r.lokasi}</div>
+              <div className="muted small">{r.kategori ? `${r.kategori} · ` : ''}{r.lokasi}</div>
               <div className="row">
-                <QrDownload url={url} slug={r.slug} kode={r.kode_aset || ''} title={r.detail_jenis || r.jenis || ''} lokasi={r.lokasi || ''} kategori={r.kategori || ''} />
-                <PptExport query={`?type=unit&slug=${r.slug}`} label="PPT riwayat" />
-                <a className="btn sm" href={url} target="_blank" rel="noreferrer">Buka checklist</a>
+                <QrDownload url={url} slug={r.slug} kode={r.kode_aset || ''} title={r.detail_jenis || r.jenis || ''} lokasi={r.lokasi || ''} kategori={r.kategori || ''} foot={r.foot || undefined} />
+                {!r.noPpt && <PptExport query={`?type=unit&slug=${r.slug}`} label="PPT riwayat" />}
+                <a className="btn sm" href={url} target="_blank" rel="noreferrer">{r.openLabel || 'Buka checklist'}</a>
               </div>
               <p className="muted small">Unduh PNG membuka pratinjau yang teks labelnya bisa diedit lebih dulu.</p>
             </div>

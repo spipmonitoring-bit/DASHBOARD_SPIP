@@ -4,9 +4,9 @@ import { useEffect, useRef, useState } from 'react';
 import QRCode from 'qrcode';
 
 // Unduh QR satu aset sebagai gambar PNG. Sebelum diunduh, teks label bisa diedit di pratinjau.
-export default function QrDownload({ url, kode = '', title = '', lokasi = '', kategori = '', slug = '' }) {
+export default function QrDownload({ url, kode = '', title = '', lokasi = '', kategori = '', slug = '', foot = 'Scan untuk mengisi checklist inspeksi' }) {
   const [open, setOpen] = useState(false);
-  const [f, setF] = useState({ kode, title, lokasi, foot: 'Scan untuk mengisi checklist inspeksi' });
+  const [f, setF] = useState({ kode, title, lokasi, foot });
   const [withText, setWithText] = useState(true);
   const cv = useRef(null);
 

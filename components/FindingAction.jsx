@@ -7,7 +7,7 @@ const LABEL = { progres: 'Progres perbaikan', closing: 'Closing' };
 const fd = (s) => (s ? `${s.slice(8, 10)}/${s.slice(5, 7)}/${s.slice(0, 4)}` : '–');
 
 // Tombol "Update" per temuan: catat progres / closing, dan lihat riwayat perbaikan. Terkunci kata sandi.
-export default function FindingAction({ f }) {
+export default function FindingAction({ f, endpoint = '/api/admin/temuan-log' }) {
   const router = useRouter();
   const today = new Date(Date.now() + 7 * 3600e3).toISOString().slice(0, 10);
   const [open, setOpen] = useState(false);
@@ -47,7 +47,7 @@ export default function FindingAction({ f }) {
     setBusy(true);
     setErr('');
     try {
-      const res = await fetch('/api/admin/temuan-log', {
+      const res = await fetch(endpoint, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ fid: f.fid, status, date, name, nrp, note }),
