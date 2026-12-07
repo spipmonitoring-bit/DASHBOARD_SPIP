@@ -981,3 +981,19 @@ tr.lv0 td { background: color-mix(in srgb, var(--lime) 18%, var(--surface)); }
 .p2h-sign i { display: block; height: 56px; border-bottom: 1px solid var(--fg); }
 .p2h-addform { margin-top: 10px; }
 @media print { .p2h-tabs { display: none; } }
+
+/* ===== v6.6 Kalibrasi ===== */
+.kal-warn { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; border-left: 4px solid #c62828; background: #fdecea; color: #7f1d1d; }
+.rtag.soon { border-color: #d98e04; }
+.rtag.soon .rtag-head { background: #d98e04; }
+.rtag.soon .rtag-hole { box-shadow: 0 0 0 0.7mm #d98e04 inset; }
+.rtag.soon .rtag-main h3 { color: #a86500; border-left-color: #d98e04; }
+.rtag.ok { border-color: #1b7f3b; }
+.rtag.ok .rtag-head { background: #1b7f3b; }
+.rtag.ok .rtag-hole { box-shadow: 0 0 0 0.7mm #1b7f3b inset; }
+.rtag.ok .rtag-main h3 { color: #1b7f3b; border-left-color: #1b7f3b; }
+.rtag-stat { margin: 1mm 0 0; font-size: 5mm; font-weight: 900; letter-spacing: 0.3mm; }
+.rtag.bad .rtag-stat { color: #c1121f; }
+.rtag.ok .rtag-stat { color: #1b7f3b; }
+.rtag.soon .rtag-stat { color: #a86500; }
+.rtag-main { padding-bottom: 1mm; }

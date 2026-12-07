@@ -106,7 +106,7 @@ export default async function Page({ searchParams }) {
             <div className="tscroll">
               <table className="gt-fit">
                 <thead>
-                  <tr><th className="l">Kode unit</th><th className="l">Jenis alat</th><th className="l">Lokasi</th><th>Status</th><th className="l">Operator</th><th>Shift</th><th>Jam</th><th>Poin rusak</th><th>Aksi</th></tr>
+                  <tr><th className="l">Kode unit</th><th className="l">Jenis alat</th><th className="l">Lokasi</th><th>Status</th><th className="l">Nama operator</th><th>NRP</th><th>HM / jam kerja</th><th>Shift</th><th>Jam</th><th>Poin rusak</th><th>Aksi</th></tr>
                 </thead>
                 <tbody>
                   {board.rows.map((r) => (
@@ -115,7 +115,9 @@ export default async function Page({ searchParams }) {
                       <td className="l">{tplName(r.tpl_key)}</td>
                       <td className="l">{r.lokasi || '–'}</td>
                       <td>{pill(r.status)}</td>
-                      <td className="l">{r.nama ? <><b>{r.nama}</b><br /><span className="muted small">NRP {r.nrp}</span></> : '–'}</td>
+                      <td className="l">{r.nama ? <b>{r.nama}</b> : '–'}</td>
+                      <td className="nowrap">{r.nrp || '–'}</td>
+                      <td className="nowrap">{r.meter || '–'}</td>
                       <td>{r.shift || '–'}{r.kali > 1 ? <><br /><span className="muted small">{r.kali}× kirim</span></> : null}</td>
                       <td>{r.jam || '–'}</td>
                       <td>{r.status === 'belum' ? '–' : r.rusak}</td>
@@ -146,7 +148,7 @@ function HistoryTable({ rows, showUnit }) {
     <div className="tscroll">
       <table className="gt-fit">
         <thead>
-          <tr><th className="l">Tanggal</th><th>Shift</th><th>Jam</th>{showUnit ? <><th className="l">Kode unit</th><th className="l">Jenis alat</th></> : null}<th className="l">Operator</th><th>Status</th><th>Poin rusak</th><th className="l">Catatan</th><th>Aksi</th></tr>
+          <tr><th className="l">Tanggal</th><th>Shift</th><th>Jam</th>{showUnit ? <><th className="l">Kode unit</th><th className="l">Jenis alat</th></> : null}<th className="l">Nama operator</th><th>NRP</th><th>HM / jam kerja</th><th>Status</th><th>Poin rusak</th><th className="l">Catatan</th><th>Aksi</th></tr>
         </thead>
         <tbody>
           {rows.map((r) => (
@@ -155,7 +157,9 @@ function HistoryTable({ rows, showUnit }) {
               <td>{r.shift}</td>
               <td>{r.jam}</td>
               {showUnit ? <><td className="l nowrap"><b>{r.kode}</b></td><td className="l">{tplName(r.tpl_key)}</td></> : null}
-              <td className="l"><b>{r.nama}</b><br /><span className="muted small">NRP {r.nrp}{r.meter ? ` · ${r.meter}` : ''}</span></td>
+              <td className="l"><b>{r.nama}</b></td>
+              <td className="nowrap">{r.nrp}</td>
+              <td className="nowrap">{r.meter || '–'}</td>
               <td>{pill(r.status)}</td>
               <td>{r.rusak}</td>
               <td className="l">{r.catatan || '–'}</td>

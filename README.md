@@ -151,3 +151,12 @@ Logo KPP Mining, CISS, dan ASTO ada di `public/logos` (kpp.png, ciss.png, asto.p
 - Dasar rujukan yang dicantumkan di form: Permenaker 8/2020 (pesawat angkat dan angkut), Permenaker 38/2016 (pesawat tenaga dan produksi), Permenaker 37/2016 (bejana tekanan, tabung gas), KepmenESDM 1827 K/30/MEM/2018, manual pabrikan dan SOP. **Poin disusun dari praktik umum P2H dan rujukan tersebut, belum ditelaah Ahli K3. Minta Ahli K3/HSE/KTT memeriksa dan menyesuaikan sebelum dipakai resmi.**
 - Tabel baru (dibuat otomatis saat aplikasi mulai, juga di `db/migrations/008-p2h.sql`): `p2h_unit`, `p2h_log`, `p2h_finding_log`. Data SPIP lama tidak berubah.
 - Scan QR di dalam halaman memakai BarcodeDetector bawaan browser (Chrome/Edge Android, butuh HTTPS). Di browser lain (mis. Safari iPhone) operator memakai kamera HP biasa lalu mengetuk tautan QR, atau mengetik kode unit.
+
+## v6.6 — Data Kalibrasi + perapihan kolom P2H
+
+- **P2H**: Nama operator, NRP, dan HM / jam kerja kini kolom terpisah di hasil P2H, riwayat, temuan P2H, dan lembar cetak.
+- **Menu Kalibrasi** (`/admin/kalibrasi`): daftar alat ukur (tyre inflator pressure gauge, torque wrench kritis 3 bln / rutin 6 bln / normal 12 bln, master torque analyzer 12 bln), status Berlaku / Segera habis (≤ 30 hari) / Expired / Belum kalibrasi, tanggal kalibrasi, berlaku sampai, sisa atau lewat, umur kalibrasi.
+- **Sertifikat**: unggah PDF/JPG/PNG (maks 4 MB) saat mencatat kalibrasi; tampil sebagai "Lihat sertifikat". Riwayat kalibrasi tersimpan per alat.
+- **Tag peringatan** (`/admin/kalibrasi/tag`): merah untuk belum kalibrasi / expired (DILARANG DIGUNAKAN), kuning untuk segera habis, hijau untuk terkalibrasi. 2 tag per A4; Cetak lalu pilih "Simpan sebagai PDF" untuk mengunduh. `?id=1,2` untuk alat tertentu.
+- **Kelola alat** (`/admin/kalibrasi/alat`): tambah satu / banyak sekaligus (`KODE; jenis; merk; no seri; lokasi`), edit, nonaktifkan. Perubahan dikunci kata sandi seperti menu lain.
+- Migrasi: `db/migrations/009-kalibrasi.sql` (otomatis dibuat juga lewat instrumentation.js).

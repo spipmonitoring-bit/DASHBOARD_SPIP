@@ -107,7 +107,7 @@ export default async function Page({ searchParams }) {
                   <thead>
                     <tr>
                       <th className="no">No</th><th className="l">Tanggal</th><th className="l">Kode unit</th><th className="l">Jenis alat</th>
-                      <th className="l">Poin rusak</th><th className="l">Keterangan</th><th className="l">Operator</th>
+                      <th className="l">Poin rusak</th><th className="l">Keterangan</th><th className="l">Nama operator</th><th>NRP</th>
                       <th className="l">Lead time</th><th>Status</th><th>Aksi</th>
                     </tr>
                   </thead>
@@ -120,7 +120,8 @@ export default async function Page({ searchParams }) {
                         <td className="l">{r.item}</td>
                         <td className="l">{r.poin}{r.kritis ? <> <span className="pill bad">Kritis</span></> : null}</td>
                         <td className="l">{r.ket || '–'}</td>
-                        <td className="l"><b>{r.pemeriksa}</b><br /><span className="muted small">NRP {r.nrp}</span></td>
+                        <td className="l"><b>{r.pemeriksa}</b></td>
+                        <td className="nowrap">{r.nrp}</td>
                         <td className="lt-cell">
                           <div>Ke progres: <b>{fmtDays(r.lt_progres)}</b></div>
                           <div>Progres → closing: <b>{fmtDays(r.lt_closing)}</b></div>

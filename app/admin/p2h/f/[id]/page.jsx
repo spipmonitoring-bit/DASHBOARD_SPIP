@@ -42,9 +42,10 @@ export default async function Page({ params }) {
         <h1 style={{ marginTop: 0 }}>Form P2H: {tplName(r.tpl_key)}</h1>
         <table className="p2h-meta">
           <tbody>
-            <tr><th>Kode unit</th><td>{r.kode}</td><th>Tanggal / shift</th><td>{fmtDate(r.tgl)} · {r.shift}</td></tr>
-            <tr><th>Lokasi</th><td>{r.lokasi || '–'}</td><th>Operator</th><td>{r.nama} (NRP {r.nrp})</td></tr>
-            <tr><th>{tpl && tpl.meter ? tpl.meter : 'Meter'}</th><td>{r.meter || '–'}</td><th>Dikirim</th><td>{r.dikirim} WIB</td></tr>
+            <tr><th>Kode unit</th><td>{r.kode}</td><th>Tanggal</th><td>{fmtDate(r.tgl)}</td></tr>
+            <tr><th>Lokasi</th><td>{r.lokasi || '–'}</td><th>Shift</th><td>{r.shift}</td></tr>
+            <tr><th>Nama operator</th><td>{r.nama}</td><th>NRP</th><td>{r.nrp}</td></tr>
+            <tr><th>{tpl && tpl.meter ? tpl.meter : 'HM / jam kerja'}</th><td>{r.meter || '–'}</td><th>Dikirim</th><td>{r.dikirim} WIB</td></tr>
             <tr><th>Dasar</th><td colSpan={3}>{tpl ? tpl.ref : '–'}</td></tr>
           </tbody>
         </table>

@@ -49,6 +49,21 @@ export async function register() {
       status TEXT NOT NULL, logged_on DATE NOT NULL, nrp TEXT NOT NULL DEFAULT '', name TEXT NOT NULL DEFAULT '',
       note TEXT NOT NULL DEFAULT '', created_at TIMESTAMPTZ NOT NULL DEFAULT now())`);
     await sql.query('CREATE INDEX IF NOT EXISTS p2h_finding_log_fid_idx ON p2h_finding_log (fid, logged_on)');
+    // Modul Data Kalibrasi alat ukur.
+    await sql.query(`CREATE TABLE IF NOT EXISTS kalibrasi_file (
+      id BIGSERIAL PRIMARY KEY, filename TEXT NOT NULL, mime TEXT NOT NULL, size_bytes INTEGER NOT NULL,
+      data BYTEA NOT NULL, created_at TIMESTAMPTZ NOT NULL DEFAULT now())`);
+    await sql.query(`CREATE TABLE IF NOT EXISTS kalibrasi_alat (
+      id BIGSERIAL PRIMARY KEY, kode TEXT NOT NULL, jenis_key TEXT NOT NULL, merk TEXT NOT NULL DEFAULT '',
+      no_seri TEXT NOT NULL DEFAULT '', lokasi TEXT NOT NULL DEFAULT '', keterangan TEXT NOT NULL DEFAULT '',
+      is_active BOOLEAN NOT NULL DEFAULT true, created_at TIMESTAMPTZ NOT NULL DEFAULT now())`);
+    await sql.query('CREATE UNIQUE INDEX IF NOT EXISTS kalibrasi_alat_kode_uniq ON kalibrasi_alat (lower(kode)) WHERE is_active');
+    await sql.query(`CREATE TABLE IF NOT EXISTS kalibrasi_log (
+      id BIGSERIAL PRIMARY KEY, alat_id BIGINT NOT NULL REFERENCES kalibrasi_alat(id) ON DELETE CASCADE,
+      tgl_kalibrasi DATE NOT NULL, berlaku_sampai DATE NOT NULL, lembaga TEXT NOT NULL DEFAULT '',
+      no_sertifikat TEXT NOT NULL DEFAULT '', catatan TEXT NOT NULL DEFAULT '',
+      file_id BIGINT REFERENCES kalibrasi_file(id) ON DELETE SET NULL, created_at TIMESTAMPTZ NOT NULL DEFAULT now())`);
+    await sql.query('CREATE INDEX IF NOT EXISTS kalibrasi_log_alat_idx ON kalibrasi_log (alat_id, berlaku_sampai DESC)');
     // Indeks untuk mempercepat dashboard, riwayat, dan temuan.
     await sql.query('CREATE INDEX IF NOT EXISTS inspections_kind_date_idx ON inspections (kind, inspected_on)');
     await sql.query('CREATE INDEX IF NOT EXISTS inspections_asset_kind_idx ON inspections (asset_id, kind, inspected_on DESC)');
