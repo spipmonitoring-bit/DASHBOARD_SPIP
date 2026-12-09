@@ -170,4 +170,5 @@ Logo KPP Mining, CISS, dan ASTO ada di `public/logos` (kpp.png, ciss.png, asto.p
 - Masa berlaku acuan: Lisensi K3 pesawat angkat-angkut 5 tahun (Permenaker 8/2020 Pasal 162, sudah dicek ke teks peraturan); BNSP umumnya 3 tahun; jenis lain mengikuti sertifikat. Cocokkan dengan Ahli K3 perusahaan.
 - Migrasi: `db/migrations/010-sertifikat.sql` (juga otomatis lewat instrumentation.js).
 - v6.7.1: pembacaan sertifikat dua halaman (depan + daftar unit kompetensi, mis. SKK konstruksi BNSP/LSP) digabung menjadi satu sertifikat; membaca "berlaku untuk 5 (lima) tahun" + "Ditetapkan di …, tanggal"; nomor sertifikat di baris bawah label; okupasi sebagai bidang; baris teks PDF dipisah menurut posisi vertikal.
-- v6.7.2: isian otomatis sertifikat diringkas (catatan hanya bila tanggal berakhir dihitung atau hasil OCR; tanpa nama file / no. registrasi).
+- v6.7.3: isian otomatis sertifikat diringkas (catatan hanya bila tanggal berakhir dihitung atau hasil OCR; tanpa nama file / no. registrasi).
+- v6.7.3: pembaca sertifikat diperbaiki (format BNSP/LSP, SKTTK, kartu SIO Kemnaker; OCR mengabaikan pita watermark BNSP; tanggal tanpa spasi, "Pada tanggal", "berlaku untuk: N tahun").
