@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server';
 import { db } from '@/lib/db';
 import { isUnlockedReq } from '@/lib/guard';
 import { TEMPLATES } from '@/lib/checklists';
-import { kwList } from '@/lib/checklistStore';
+import { kwList, loadTemplates } from '@/lib/checklistStore';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -44,6 +44,45 @@ export async function POST(req) {
       INSERT INTO checklist_custom (k, n, ref, q, kw) VALUES (${key}, ${n}, ${ref}, ${JSON.stringify(q)}::jsonb, ${kw})
       ON CONFLICT (k) DO UPDATE SET n = EXCLUDED.n, ref = EXCLUDED.ref, q = EXCLUDED.q, kw = EXCLUDED.kw, updated_at = now()`;
     return NextResponse.json({ ok: true, k: key });
+  }
+
+  // Impor dari Excel: nama sama dengan checklist yang ada = perbarui poin; nama baru = checklist baru.
+  if (body.action === 'import') {
+    const items = Array.isArray(body.items) ? body.items.slice(0, 100) : [];
+    if (!items.length) return bad('Tidak ada checklist untuk diimpor.');
+    const update = body.mode !== 'skip';
+    const nm = (x) => String(x || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+    const existing = await loadTemplates({ withHidden: true });
+    const byName = new Map(existing.map((t) => [nm(t.n), t]));
+    let added = 0; let updated = 0; let skipped = 0;
+    const errs = [];
+    for (const it of items) {
+      const n = one(it.n, 120);
+      const q = [...new Set((Array.isArray(it.q) ? it.q : []).map((x) => one(x, 400)).filter(Boolean))];
+      if (n.length < 3) { errs.push('Ada nama checklist kurang dari 3 huruf.'); continue; }
+      if (!q.length) { errs.push(`"${n}": tidak ada poin pemeriksaan.`); continue; }
+      if (q.length > 80) { errs.push(`"${n}": maksimal 80 poin (ada ${q.length}).`); continue; }
+      const ex = byName.get(nm(n));
+      if (ex) {
+        if (!update) { skipped += 1; continue; }
+        const ref = one(it.ref, 400) || ex.ref || '';
+        const kw = kwList(it.kw).slice(0, 20).join(', ') || ex.kw || '';
+        await sql`
+          INSERT INTO checklist_custom (k, n, ref, q, kw) VALUES (${ex.k}, ${ex.n}, ${ref}, ${JSON.stringify(q)}::jsonb, ${kw})
+          ON CONFLICT (k) DO UPDATE SET n = EXCLUDED.n, ref = EXCLUDED.ref, q = EXCLUDED.q, kw = EXCLUDED.kw, hidden = false, updated_at = now()`;
+        updated += 1;
+      } else {
+        const kw = kwList(it.kw).slice(0, 20).join(', ') || kwList(n.toLowerCase().replace(/\([^)]*\)/g, '')).join(', ');
+        if (!kw) { errs.push(`"${n}": isi kata kunci jenis aset.`); continue; }
+        const key = newKey(n);
+        await sql`
+          INSERT INTO checklist_custom (k, n, ref, q, kw) VALUES (${key}, ${n}, ${one(it.ref, 400)}, ${JSON.stringify(q)}::jsonb, ${kw})`;
+        byName.set(nm(n), { k: key, n, ref: '', kw });
+        added += 1;
+      }
+    }
+    if (!added && !updated && !skipped) return bad(errs.slice(0, 6).join(' ') || 'Tidak ada yang diimpor.');
+    return NextResponse.json({ ok: true, added, updated, skipped, errors: errs.slice(0, 10) });
   }
 
   if (!k) return bad('Checklist tidak dikenal.');

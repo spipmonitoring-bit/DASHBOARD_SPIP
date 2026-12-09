@@ -2,7 +2,8 @@ import { NextResponse } from 'next/server';
 import * as XLSX from 'xlsx';
 import { db } from '@/lib/db';
 import { loadTemplates } from '@/lib/checklistStore';
-import { fmtDate } from '@/lib/format';
+import { fmtDate, jakartaToday } from '@/lib/format';
+import { sertName, sertStatus, sisaText as sertSisa } from '@/lib/sertShared';
 import { baseUrl } from '@/lib/url';
 import { isUnlockedReq } from '@/lib/guard';
 import { loadLatest, loadHistory, statusOf, sisaText } from '@/lib/ujiriksa';
@@ -33,7 +34,7 @@ function file(wb, name) {
 export async function GET(req) {
   const type = new URL(req.url).searchParams.get('type');
   // Data master aset dan template impor ikut terkunci seperti halaman Data & Excel.
-  if ((type === 'assets' || type === 'template' || type === 'ujiriksa' || type === 'ujiriksa-template') && !(await isUnlockedReq(req))) {
+  if ((type === 'assets' || type === 'template' || type === 'ujiriksa' || type === 'ujiriksa-template' || type === 'sertifikat') && !(await isUnlockedReq(req))) {
     return NextResponse.json({ error: 'Terkunci. Buka kunci terlebih dahulu di halaman Data & Excel.' }, { status: 423 });
   }
   const sql = db();
@@ -72,10 +73,47 @@ export async function GET(req) {
   }
 
   if (type === 'checklists') {
-    const rows = [['Item SPIP', 'Dasar regulasi / acuan', 'No.', 'Poin pemeriksaan', 'Sesuai', 'Temuan', 'N/A', 'Keterangan']];
-    (await loadTemplates()).forEach((t) => t.q.forEach((q, i) => rows.push([i === 0 ? t.n : '', i === 0 ? t.ref || '' : '', i + 1, q, '', '', '', ''])));
-    XLSX.utils.book_append_sheet(wb, sheet(rows, [38, 60, 5, 90, 8, 8, 8, 30]), 'Checklist SPIP');
+    const rows = [['Item SPIP', 'Dasar regulasi / acuan', 'No.', 'Poin pemeriksaan', 'Sesuai', 'Temuan', 'N/A', 'Keterangan', 'Kata kunci jenis aset']];
+    (await loadTemplates()).forEach((t) => t.q.forEach((q, i) => rows.push([i === 0 ? t.n : '', i === 0 ? t.ref || '' : '', i + 1, q, '', '', '', '', i === 0 ? t.kw || '' : ''])));
+    XLSX.utils.book_append_sheet(wb, sheet(rows, [38, 60, 5, 90, 8, 8, 8, 30, 40]), 'Checklist SPIP');
     return file(wb, 'checklist-spip.xlsx');
+  }
+
+  if (type === 'checklist-template') {
+    const rows = [
+      ['Item SPIP', 'Dasar regulasi / acuan', 'No.', 'Poin pemeriksaan', 'Kata kunci jenis aset'],
+      ['Contoh: Bor duduk (drill press)', 'Permenaker 5/2018; SOP perusahaan', 1, 'Guard mata bor terpasang dan tidak retak', 'bor duduk, drill press'],
+      ['', '', 2, 'Tombol emergency stop berfungsi', ''],
+      ['', '', 3, 'Kabel dan steker tidak terkelupas', ''],
+      ['Contoh: Oven kawat las', '', 1, 'Suhu oven sesuai spesifikasi elektroda', 'oven kawat las, oven elektroda'],
+      ['', '', 2, 'Termostat berfungsi dan kabel utuh', ''],
+    ];
+    XLSX.utils.book_append_sheet(wb, sheet(rows, [38, 60, 5, 90, 40]), 'Checklist SPIP');
+    const guide = [
+      ['Kolom', 'Isi'],
+      ['Item SPIP', 'Nama checklist. Diisi pada baris pertama tiap checklist; baris berikutnya boleh dikosongkan. Nama yang sama dengan checklist yang sudah ada akan memperbarui poinnya.'],
+      ['Dasar regulasi / acuan', 'Opsional. Kosong berarti acuan lama dipertahankan.'],
+      ['No.', 'Opsional, diabaikan.'],
+      ['Poin pemeriksaan', 'Satu poin per baris. Wajib.'],
+      ['Kata kunci jenis aset', 'Dipisah koma. Dipakai memilih checklist otomatis untuk aset yang jenisnya memuat kata tersebut. Wajib untuk checklist baru (bila kosong dipakai nama item).'],
+      ['Catatan', 'Baris contoh boleh dihapus. Kolom Sesuai / Temuan / N/A / Keterangan dari ekspor diabaikan.'],
+    ];
+    XLSX.utils.book_append_sheet(wb, sheet(guide, [30, 110]), 'Petunjuk');
+    return file(wb, 'template-checklist-spip.xlsx');
+  }
+
+  if (type === 'sertifikat') {
+    const rows = await sql`
+      SELECT nama, nrp, jabatan, jenis_key, bidang, no_sertifikat, penerbit, tgl_terbit::text AS t, berlaku_sampai::text AS b, catatan
+        FROM sertifikat_ahli ORDER BY nama, jenis_key, berlaku_sampai DESC`;
+    const today = jakartaToday();
+    const aoa = [['No', 'Nama', 'NRP', 'Jabatan', 'Jenis sertifikat', 'Bidang / kualifikasi', 'No. sertifikat', 'Penerbit', 'Tanggal terbit', 'Berlaku sampai', 'Sisa', 'Status', 'Catatan']];
+    rows.forEach((r, i) => {
+      const st = sertStatus(r.b, today);
+      aoa.push([i + 1, r.nama, r.nrp, r.jabatan, sertName(r.jenis_key), r.bidang, r.no_sertifikat, r.penerbit, r.t ? fmtDate(r.t) : '', fmtDate(r.b), sertSisa(st.days), st.label, r.catatan]);
+    });
+    XLSX.utils.book_append_sheet(wb, sheet(aoa, [5, 26, 10, 22, 30, 28, 24, 26, 14, 14, 16, 14, 30]), 'Sertifikat keahlian');
+    return file(wb, `sertifikat-keahlian-${stamp}.xlsx`);
   }
 
   if (type === 'assets') {

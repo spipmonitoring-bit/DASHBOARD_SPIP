@@ -5,8 +5,8 @@ const head = Sora({ subsets: ['latin'], variable: '--font-head', display: 'swap'
 const body = Inter({ subsets: ['latin'], variable: '--font-body', display: 'swap' });
 
 export const metadata = {
-  title: { default: 'SPIP Monitor', template: '%s · SPIP Monitor' },
-  description: 'Monitoring dan inspeksi SPIP: Sarana, Prasarana, Instalasi, dan Peralatan.',
+  title: { default: 'Monitoring SPIP & Legal Compliance', template: '%s · Monitoring SPIP & Legal Compliance' },
+  description: 'Monitoring SPIP (Sarana, Prasarana, Instalasi, Peralatan) dan kepatuhan legal: uji riksa, kalibrasi, sertifikat keahlian, P2H.',
   robots: { index: false, follow: false },
 };
 

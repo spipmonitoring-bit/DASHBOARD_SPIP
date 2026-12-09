@@ -1,4 +1,4 @@
-# SPIP Monitor
+# Monitoring SPIP & Legal Compliance
 
 Dashboard SPIP (Ringkasan, Achievement, Mapping, Temuan) dengan checklist per aset. Next.js 14, Neon Postgres, deploy ke Vercel.
 
@@ -19,7 +19,7 @@ Dashboard SPIP (Ringkasan, Achievement, Mapping, Temuan) dengan checklist per as
 ```bash
 git init
 git add .
-git commit -m "SPIP Monitor"
+git commit -m "Monitoring SPIP & Legal Compliance"
 git branch -M main
 git remote add origin https://github.com/<akun>/<repo>.git
 git push -u origin main
@@ -160,3 +160,12 @@ Logo KPP Mining, CISS, dan ASTO ada di `public/logos` (kpp.png, ciss.png, asto.p
 - **Tag peringatan** (`/admin/kalibrasi/tag`): merah untuk belum kalibrasi / expired (DILARANG DIGUNAKAN), kuning untuk segera habis, hijau untuk terkalibrasi. 2 tag per A4; Cetak lalu pilih "Simpan sebagai PDF" untuk mengunduh. `?id=1,2` untuk alat tertentu.
 - **Kelola alat** (`/admin/kalibrasi/alat`): tambah satu / banyak sekaligus (`KODE; jenis; merk; no seri; lokasi`), edit, nonaktifkan. Perubahan dikunci kata sandi seperti menu lain.
 - Migrasi: `db/migrations/009-kalibrasi.sql` (otomatis dibuat juga lewat instrumentation.js).
+
+## v6.7 — Sertifikat keahlian, impor checklist Excel, tag rusak khusus Peralatan
+
+- **Nama aplikasi**: Monitoring SPIP & Legal Compliance (judul tab, halaman login, label form, footer PPT).
+- **Impor Excel daftar checklist** (Data & Excel): kolom Item SPIP, Dasar regulasi / acuan, Poin pemeriksaan, Kata kunci jenis aset. Nama sama = poin diperbarui (atau dilewati), nama baru = checklist baru. Pratinjau dulu, terkunci kata sandi. Format sama dengan unduhan "Daftar checklist" (kini ada kolom Kata kunci) dan ada "Template impor checklist".
+- **Tag rusak** hanya untuk kategori Peralatan (tombol di Temuan dan halaman cetak tag).
+- **Sertifikat keahlian** (`/admin/sertifikat`): SIO / Lisensi K3, Ahli K3, BNSP, kompetensi pertambangan, P3K, penanggulangan kebakaran, izin internal. Status Aktif / Segera habis (≤ 60 hari) / Kedaluwarsa dihitung dari tanggal "berlaku sampai" di sertifikat. Upload PDF atau foto (JPG/PNG): teks dibaca langsung, hasil scan dibaca OCR (butuh internet), kolom terisi otomatis dan dapat diedit di pratinjau. Sertifikat lama tersimpan sebagai riwayat. Ekspor Excel tersedia di Data & Excel.
+- Masa berlaku acuan: Lisensi K3 pesawat angkat-angkut 5 tahun (Permenaker 8/2020 Pasal 162, sudah dicek ke teks peraturan); BNSP umumnya 3 tahun; jenis lain mengikuti sertifikat. Cocokkan dengan Ahli K3 perusahaan.
+- Migrasi: `db/migrations/010-sertifikat.sql` (juga otomatis lewat instrumentation.js).

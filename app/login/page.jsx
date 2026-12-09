@@ -39,7 +39,7 @@ function LoginForm() {
   return (
     <form className="login-card" onSubmit={submit}>
       <Logos />
-      <h1>SPIP Monitor</h1>
+      <h1>Monitoring SPIP &amp; Legal Compliance</h1>
       <p className="muted">Masuk untuk membuka dashboard, impor data, dan cetak QR.</p>
       <label className="field">
         <span>Kata sandi admin</span>

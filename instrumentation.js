@@ -64,6 +64,15 @@ export async function register() {
       no_sertifikat TEXT NOT NULL DEFAULT '', catatan TEXT NOT NULL DEFAULT '',
       file_id BIGINT REFERENCES kalibrasi_file(id) ON DELETE SET NULL, created_at TIMESTAMPTZ NOT NULL DEFAULT now())`);
     await sql.query('CREATE INDEX IF NOT EXISTS kalibrasi_log_alat_idx ON kalibrasi_log (alat_id, berlaku_sampai DESC)');
+    await sql.query('CREATE TABLE IF NOT EXISTS sertifikat_file (id BIGSERIAL PRIMARY KEY, filename TEXT NOT NULL, mime TEXT NOT NULL, size_bytes INTEGER NOT NULL, data BYTEA NOT NULL, created_at TIMESTAMPTZ NOT NULL DEFAULT now())');
+    await sql.query(`CREATE TABLE IF NOT EXISTS sertifikat_ahli (
+      id BIGSERIAL PRIMARY KEY, person_key TEXT NOT NULL, nama TEXT NOT NULL, nrp TEXT NOT NULL DEFAULT '', jabatan TEXT NOT NULL DEFAULT '',
+      jenis_key TEXT NOT NULL, bidang TEXT NOT NULL DEFAULT '', no_sertifikat TEXT NOT NULL DEFAULT '', penerbit TEXT NOT NULL DEFAULT '',
+      tgl_terbit DATE, berlaku_sampai DATE NOT NULL, catatan TEXT NOT NULL DEFAULT '',
+      file_id BIGINT REFERENCES sertifikat_file(id) ON DELETE SET NULL, file_page INTEGER,
+      created_at TIMESTAMPTZ NOT NULL DEFAULT now(), updated_at TIMESTAMPTZ NOT NULL DEFAULT now())`);
+    await sql.query('CREATE UNIQUE INDEX IF NOT EXISTS sertifikat_ahli_uniq ON sertifikat_ahli (person_key, jenis_key, bidang, berlaku_sampai)');
+    await sql.query('CREATE INDEX IF NOT EXISTS sertifikat_ahli_exp_idx ON sertifikat_ahli (berlaku_sampai)');
     // Indeks untuk mempercepat dashboard, riwayat, dan temuan.
     await sql.query('CREATE INDEX IF NOT EXISTS inspections_kind_date_idx ON inspections (kind, inspected_on)');
     await sql.query('CREATE INDEX IF NOT EXISTS inspections_asset_kind_idx ON inspections (asset_id, kind, inspected_on DESC)');

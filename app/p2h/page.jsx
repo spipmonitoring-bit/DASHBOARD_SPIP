@@ -32,7 +32,7 @@ export default async function Page({ searchParams }) {
       <header className="ck-hero">
         <div className="ck-wrap">
           <Logos size="sm" />
-          <p className="ck-eyebrow">SPIP Monitor · P2H operator</p>
+          <p className="ck-eyebrow">Monitoring SPIP &amp; Legal Compliance · P2H operator</p>
           <h1 className="ck-title">Pemeriksaan dan Perawatan Harian (P2H)</h1>
           <p className="ck-loc">Lakukan P2H sebelum unit dioperasikan setiap shift.</p>
         </div>

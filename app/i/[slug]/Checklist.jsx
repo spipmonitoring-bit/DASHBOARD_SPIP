@@ -215,7 +215,7 @@ export default function Checklist({ asset, kat, tplKey, templates, history, mont
       <header className="ck-hero">
         <div className="ck-wrap">
           <Logos size="sm" />
-          <p className="ck-eyebrow">SPIP Monitor · Checklist inspeksi</p>
+          <p className="ck-eyebrow">Monitoring SPIP &amp; Legal Compliance · Checklist inspeksi</p>
           <div className="ck-katchip">
             <span className="ck-katicon"><KatIcon /></span>
             <span>

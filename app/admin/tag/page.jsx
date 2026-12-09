@@ -27,6 +27,7 @@ async function loadTags(sp) {
     : { start: f.from, end: f.to, k: f.k, j: f.j, d: f.d, st: 'terbuka', q: tp.q });
   const by = new Map();
   data.detail.forEach((r) => {
+    if (r.kategori !== 'Peralatan') return; // tag rusak hanya untuk kategori Peralatan
     if (slugs.length && !slugs.includes(r.slug)) return;
     if (!by.has(r.slug)) by.set(r.slug, []);
     by.get(r.slug).push(r);
@@ -70,7 +71,7 @@ export default async function Page({ searchParams }) {
       <div className="tag-bar noprint">
         <div>
           <h1>Tag peralatan rusak</h1>
-          <p className="muted">{tags.length ? `${tags.length} tag siap cetak (2 tag per lembar A4). Cetak, potong, lubangi, lalu gantungkan pada unit.` : 'Tidak ada unit dengan temuan yang menunggu tindak lanjut.'}</p>
+          <p className="muted">{tags.length ? `${tags.length} tag siap cetak (2 tag per lembar A4). Cetak, potong, lubangi, lalu gantungkan pada unit.` : 'Tidak ada peralatan dengan temuan yang menunggu tindak lanjut. Tag rusak hanya untuk kategori Peralatan.'}</p>
         </div>
         <div className="row">
           {tags.length > 0 && <PrintButton label="Cetak tag" />}

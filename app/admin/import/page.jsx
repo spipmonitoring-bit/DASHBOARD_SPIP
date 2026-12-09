@@ -6,6 +6,8 @@ import DownloadCenter from '@/components/DownloadCenter';
 import { filterOptions } from '@/lib/stats';
 import { jakartaToday } from '@/lib/format';
 import { LockScreen, RelockButton } from '@/components/MappingLock';
+import ChecklistImport from '@/components/ChecklistImport';
+import { loadTemplates } from '@/lib/checklistStore';
 
 export const dynamic = 'force-dynamic';
 export const fetchCache = 'force-no-store';
@@ -15,6 +17,7 @@ export const metadata = { title: 'Data & Excel' };
 export default async function Page() {
   if (!(await isUnlocked())) return <LockScreen title="Data & Excel terkunci" hint="Masukkan kata sandi untuk membuka impor dan unduhan data." />;
   const options = await filterOptions();
+  const cls = (await loadTemplates({ withHidden: true })).map((t) => ({ k: t.k, n: t.n }));
   const today = jakartaToday();
   const [c] = await db()`
     SELECT COUNT(*)::int AS total,
@@ -40,6 +43,23 @@ export default async function Page() {
           Pakai ekspor dari dashboard Tableau (tab Mapping Detail Jenis &amp; Lokasi) atau template di bawah. Header dikenali otomatis. Setiap aset baru otomatis mendapat link dan QR sendiri.
         </p>
         <ImportClient />
+      </section>
+
+      <section className="card">
+        <h2>Impor daftar checklist dari Excel</h2>
+        <p className="muted">
+          Tambah banyak checklist sekaligus atau perbarui poin checklist yang sudah ada. Kolom: Item SPIP, Dasar regulasi / acuan, Poin pemeriksaan (satu per baris), dan Kata kunci jenis aset. Pratinjau tampil sebelum disimpan.
+        </p>
+        <ChecklistImport existing={cls} />
+      </section>
+
+      <section className="card">
+        <h2>Sertifikat keahlian personel</h2>
+        <p className="muted">Upload PDF atau foto sertifikat (SIO, lisensi K3, BNSP, Ahli K3, dll.), kolom terisi otomatis dan status aktif / kedaluwarsa dihitung dari masa berlaku.</p>
+        <div className="row">
+          <Link className="btn primary" href="/admin/sertifikat/tambah">+ Tambah / impor / upload sertifikat</Link>
+          <Link className="btn" href="/admin/sertifikat">Lihat status</Link>
+        </div>
       </section>
 
       <section className="card">

@@ -76,7 +76,7 @@ export default async function Page({ searchParams }) {
       </FilterForm>
 
       <div className="row noprint" style={{ margin: '4px 0 10px' }}>
-        <Link className="btn danger" href={`/admin/tag${qs({ all: 1, start: f.start, end: f.end, k: f.k, j: f.j, d: f.d, q: tp.q })}`} target="_blank">Cetak semua tag peralatan rusak (belum closing)</Link>
+        <Link className="btn danger" href={`/admin/tag${qs({ all: 1, start: f.start, end: f.end, k: f.k, j: f.j, d: f.d, q: tp.q })}`} target="_blank">Cetak semua tag peralatan rusak (Peralatan, belum closing)</Link>
       </div>
 
       <section className="kpis kpis5">
@@ -178,7 +178,7 @@ export default async function Page({ searchParams }) {
                     <td className="nowrap">
                       <FindingAction f={{ fid: r.fid, status: r.status, tgl: r.tgl, poin: r.poin, ket: r.ket, kode: r.kode_aset, item: r.detail_jenis || r.jenis, logs: r.logs, lt_progres: r.lt_progres, lt_closing: r.lt_closing, lt_total: r.lt_total, umur: r.umur, tgl_closing: r.tgl_closing }} />{' '}
                       <Link className="btn sm" href={`/i/${r.slug}`} target="_blank">Buka</Link>{' '}
-                      {r.status !== 'closing' ? <Link className="btn sm danger" href={`/admin/tag?slug=${r.slug}`} target="_blank" title="Cetak tag peralatan rusak">Tag rusak</Link> : null}
+                      {r.status !== 'closing' && r.kategori === 'Peralatan' ? <Link className="btn sm danger" href={`/admin/tag?slug=${r.slug}`} target="_blank" title="Cetak tag peralatan rusak">Tag rusak</Link> : null}
                     </td>
                   </tr>
                 ))}
