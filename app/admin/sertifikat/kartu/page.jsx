@@ -47,7 +47,7 @@ export default async function Page({ searchParams }) {
         .sio-head b { font-size: 9.5pt; letter-spacing: 0.2mm; }
         .sio-head small { font-size: 6.5pt; opacity: 0.9; }
         .sio-body { display: flex; gap: 2.5mm; padding: 2mm 3mm; flex: 1; min-height: 0; }
-        .sio-foto { width: 19mm; height: 25mm; border: 0.25mm dashed #7a8d8a; display: grid; place-items: center; font-size: 6pt; color: #7a8d8a; flex: none; text-align: center; }
+        .sio-foto { width: 19mm; height: 25mm; border: 0.25mm dashed #7a8d8a; overflow: hidden; display: grid; place-items: center; font-size: 6pt; color: #7a8d8a; flex: none; text-align: center; }
         .sio-isi { flex: 1; min-width: 0; }
         .sio-isi dl { margin: 0; display: grid; grid-template-columns: 17mm 1fr; gap: 0.5mm 1.5mm; }
         .sio-isi dt { color: #5b6e6b; }
@@ -64,7 +64,7 @@ export default async function Page({ searchParams }) {
           <h1>Cetak kartu SIO</h1>
           <p className="muted">
             {!data ? 'Tabel sertifikat belum siap.' : cards.length
-              ? `${cards.length} kartu siap cetak (8 kartu per lembar A4, ukuran kartu ID). Klik Cetak, lalu pilih printer atau "Simpan sebagai PDF". Tempel foto pemegang pada kotak foto.`
+              ? `${cards.length} kartu siap cetak (8 kartu per lembar A4, ukuran kartu ID). Klik Cetak, lalu pilih printer atau "Simpan sebagai PDF". Foto diambil otomatis dari file sertifikat; bila kosong, tempel foto pada kotak foto.`
               : 'Belum ada SIO yang bisa dicetak. SIO yang kedaluwarsa tidak ikut dicetak otomatis.'}
           </p>
         </div>
@@ -82,7 +82,7 @@ export default async function Page({ searchParams }) {
                 <small>{NAMA_PERUSAHAAN}</small>
               </header>
               <div className="sio-body">
-                <div className="sio-foto">Foto<br />3 x 4</div>
+                <div className="sio-foto">{c.foto_id ? <img src={`/api/admin/sertifikat/file?id=${c.foto_id}&view=1`} alt={`Foto ${c.nama}`} style={{ width: '100%', height: '100%', objectFit: 'cover' }} /> : <>Foto<br />3 x 4</>}</div>
                 <div className="sio-isi">
                   <p className="sio-nama">{c.nama}</p>
                   <dl>

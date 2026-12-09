@@ -7,6 +7,7 @@ import * as XLSX from 'xlsx';
 import { SERT_JENIS, SERT_BY_KEY, addYears, matchSertJenis, sertErrors, sertStatus, sisaText } from '@/lib/sertShared';
 import { parseSertText } from '@/lib/sertParse';
 import { ocrImage, ocrPages, pageTexts } from '@/lib/pdfRead';
+import { findFoto } from '@/lib/fotoDetect';
 import { MAX_SERT_FILE, fetchSertUrl, uploadSertFile } from '@/lib/sertClient';
 
 const pad = (n) => String(n).padStart(2, '0');
@@ -108,7 +109,8 @@ export default function SertEditor({ initial = null }) {
     for (const f of files) {
       try {
         const si = srcs.length + newSrcs.length;
-        newSrcs.push({ file: f, url: URL.createObjectURL(f) });
+        const src = { file: f, url: URL.createObjectURL(f), foto: null, fotoUrl: '' };
+        newSrcs.push(src);
         const accept = (t) => !!parseSertText(t);
         const pages = [];
         if (isImg(f)) {
@@ -121,6 +123,9 @@ export default function SertEditor({ initial = null }) {
           if (scan.length) ocr = await ocrPages(f, scan, (k, n) => setMsg({ type: '', text: `OCR ${f.name}: halaman ${k} dari ${n}… (sekitar 5–10 detik per halaman, mohon tunggu)` }), accept);
           texts.forEach((t, i) => pages.push({ page: i + 1, text: scan.includes(i + 1) ? ocr[i + 1] || '' : t, ocr: scan.includes(i + 1) }));
         }
+        setMsg({ type: '', text: `Mencari pas foto di ${f.name}…` });
+        src.foto = await findFoto(f);
+        if (src.foto) src.fotoUrl = URL.createObjectURL(src.foto);
         let made = 0;
         const label = (p) => (p.ocr ? 'Hasil OCR, periksa ulang' : '');
         const parsed = pages.map((p) => ({ p, r: parseSertText(p.text) }));
@@ -181,6 +186,7 @@ export default function SertEditor({ initial = null }) {
     setMsg({ type: '', text: '' });
     try {
       const ids = {};
+      const fotos = {};
       const gagal = [];
       const used = [...new Set(rows.map((r) => r._src).filter((x) => x !== undefined && x !== null))];
       // Unggah file bersifat tambahan: bila gagal, data tetap disimpan tanpa lampiran supaya hasil edit tidak hilang.
@@ -197,9 +203,17 @@ export default function SertEditor({ initial = null }) {
           gagal.push(s.file.name);
         }
       }
+      for (const si of used) {
+        const s = srcs[si];
+        if (!s || !s.foto) continue;
+        try {
+          const up = await uploadSertFile(new File([s.foto], `foto-${s.file.name.replace(/\.[^.]+$/, '')}.jpg`, { type: 'image/jpeg' }));
+          if (up.id) fotos[si] = up.id;
+        } catch { /* foto bersifat tambahan */ }
+      }
       const payload = rows.map((r) => {
         const { _src, _page, _file, nrp, ...rest } = r;
-        return { ...rest, file_id: _src !== undefined && ids[_src] ? ids[_src] : (_file || undefined), file_page: _page };
+        return { ...rest, file_id: _src !== undefined && ids[_src] ? ids[_src] : (_file || undefined), file_page: _page, foto_id: _src !== undefined && fotos[_src] ? fotos[_src] : undefined };
       });
       const res = await fetch('/api/admin/sertifikat', {
         method: editId ? 'PUT' : 'POST', headers: { 'Content-Type': 'application/json' },
@@ -273,6 +287,7 @@ export default function SertEditor({ initial = null }) {
                   )}
                 </td>
                 <td>
+                  {r._src !== undefined && srcs[r._src] && srcs[r._src].fotoUrl ? <img src={srcs[r._src].fotoUrl} alt="Foto terdeteksi" title="Pas foto terdeteksi otomatis" style={{ width: 30, height: 40, objectFit: 'cover', borderRadius: 3, marginRight: 6, verticalAlign: 'middle' }} /> : null}
                   {r._src !== undefined && srcs[r._src]
                     ? <button type="button" className="btn sm" onClick={() => setViewer({ url: srcs[r._src].url, page: r._page || 1, name: srcs[r._src].file.name, img: isImg(srcs[r._src].file) })}>Lihat</button>
                     : r._file ? <button type="button" className="btn sm" onClick={() => openExisting(r._file)}>Buka</button> : <span className="muted">–</span>}

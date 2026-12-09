@@ -187,3 +187,6 @@ Logo KPP Mining, CISS, dan ASTO ada di `public/logos` (kpp.png, ciss.png, asto.p
 - v6.8.3: file sertifikat tampil langsung di jendela pratinjau aplikasi; permit keahlian otomatis untuk pemegang sertifikat BNSP; tombol impor/tambah/kelola Recom, Kalibrasi, P2H, Uji riksa dipindah ke Data & Excel.
 - v6.8.4: Permit keahlian diganti SIO (dicatat sendiri, ditandai bila pemegangnya belum punya sertifikat).
 - v6.8.5: kartu SIO internal yang bisa dicetak (8 kartu per A4 atau per orang), nama perusahaan lewat variabel COMPANY_NAME.
+
+## v6.8.6
+- Pas foto pemegang diambil otomatis dari file sertifikat/kartu (gambar atau PDF) saat upload di halaman Data & Excel > Sertifikat/SIO, lalu dicetak pada kartu SIO. Kolom `foto_id` dibuat otomatis saat server start.

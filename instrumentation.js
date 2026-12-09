@@ -71,6 +71,7 @@ export async function register() {
       tgl_terbit DATE, berlaku_sampai DATE NOT NULL, catatan TEXT NOT NULL DEFAULT '',
       file_id BIGINT REFERENCES sertifikat_file(id) ON DELETE SET NULL, file_page INTEGER,
       created_at TIMESTAMPTZ NOT NULL DEFAULT now(), updated_at TIMESTAMPTZ NOT NULL DEFAULT now())`);
+    await sql.query('ALTER TABLE sertifikat_ahli ADD COLUMN IF NOT EXISTS foto_id BIGINT REFERENCES sertifikat_file(id) ON DELETE SET NULL');
     await sql.query('CREATE UNIQUE INDEX IF NOT EXISTS sertifikat_ahli_uniq ON sertifikat_ahli (person_key, jenis_key, bidang, berlaku_sampai)');
     await sql.query('CREATE INDEX IF NOT EXISTS sertifikat_ahli_exp_idx ON sertifikat_ahli (berlaku_sampai)');
     await sql.query("CREATE TABLE IF NOT EXISTS recom_unit (id BIGSERIAL PRIMARY KEY, kode TEXT NOT NULL, merk TEXT NOT NULL DEFAULT '', perusahaan TEXT NOT NULL DEFAULT '', area TEXT NOT NULL DEFAULT '', is_active BOOLEAN NOT NULL DEFAULT true, created_at TIMESTAMPTZ NOT NULL DEFAULT now())");
