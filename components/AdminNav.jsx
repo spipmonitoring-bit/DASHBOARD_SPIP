@@ -30,7 +30,7 @@ const ITEMS = [
   ['/admin/p2h', 'P2H', 'P2H operator (pemeriksaan harian)', 'p2h'],
   ['/admin/kalibrasi', 'Kalibrasi', 'Data kalibrasi alat ukur', 'kal'],
   ['/admin/recom', 'Recom', 'Commissioning dan Re-commissioning unit', 'rec'],
-  ['/admin/sertifikat', 'Sertifikat', 'Sertifikat dan permit keahlian', 'ser'],
+  ['/admin/sertifikat', 'Sertifikat', 'Sertifikat dan SIO', 'ser'],
   ['/admin/import', 'Data & Excel', 'Data & Excel', 'xls'],
 ];
 

@@ -72,8 +72,8 @@ export default async function ToolsView() {
       </section>
 
       <section className="card">
-        <h2>Sertifikat dan permit keahlian</h2>
-        <p className="muted">Tambah, upload, edit, dan hapus sertifikat atau permit keahlian ada di tab Sertifikat.</p>
+        <h2>Sertifikat dan SIO</h2>
+        <p className="muted">Tambah, upload, edit, dan hapus sertifikat atau SIO ada di tab Sertifikat.</p>
         <div className="row">
           <Link className="btn primary" href="/admin/import?tab=sertifikat">Kelola sertifikat</Link>
           <Link className="btn" href="/admin/sertifikat">Lihat status</Link>

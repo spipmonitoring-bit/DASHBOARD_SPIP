@@ -6,7 +6,7 @@ import { loadSertifikat, sertParams } from '@/lib/sertifikat';
 import { sertName } from '@/lib/sertShared';
 import { qs } from '@/lib/qs';
 
-// Kelola sertifikat dan permit keahlian: tambah / upload, edit, hapus (semua riwayat tampil).
+// Kelola sertifikat dan SIO: tambah / upload, edit, hapus (semua riwayat tampil).
 export default async function SertView({ searchParams }) {
   const f = sertParams({ ...(searchParams || {}), q: (searchParams && searchParams.sq) || '' });
   let data = null;
@@ -18,10 +18,10 @@ export default async function SertView({ searchParams }) {
   return (
     <>
       <div className="row spread">
-        <p className="muted">Tambah, edit, atau hapus sertifikat dan permit keahlian. Upload PDF atau foto, kolom terisi otomatis dan bisa diedit sebelum disimpan.</p>
+        <p className="muted">Tambah, edit, atau hapus sertifikat dan SIO. Upload PDF atau foto, kolom terisi otomatis dan bisa diedit sebelum disimpan.</p>
         <Link className="btn primary" href="/admin/sertifikat/tambah">+ Tambah / upload sertifikat</Link>
       </div>
-      <p className="muted small">Permit keahlian tidak perlu diinput: tampil otomatis di halaman Sertifikat untuk setiap pemegang sertifikat BNSP.</p>
+      <p className="muted small">SIO diinput sendiri (jenis SIO) dan hanya sah bila pemegangnya sudah punya sertifikat. Halaman Sertifikat menandai SIO yang belum punya sertifikat.</p>
       <form className="card filters" method="get" action="/admin/import?tab=sertifikat">
         <input type="hidden" name="tab" value="sertifikat" />
         <div className="filter-grid">

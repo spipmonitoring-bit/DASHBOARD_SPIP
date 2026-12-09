@@ -2,14 +2,14 @@ import Link from 'next/link';
 import AutoFilter from '@/components/AutoFilter';
 import SertFileLink from '@/components/SertFileLink';
 import { fmtDate } from '@/lib/format';
-import { loadSertifikat, sertParams } from '@/lib/sertifikat';
+import { SIO_KEYS, loadSertifikat, sertParams } from '@/lib/sertifikat';
 import { SERT_BY_KEY, SERT_JENIS, SOON_DAYS, sertName, sisaText } from '@/lib/sertShared';
 import { qs } from '@/lib/qs';
 
 export const dynamic = 'force-dynamic';
 export const fetchCache = 'force-no-store';
 export const revalidate = 0;
-export const metadata = { title: 'Sertifikat dan permit keahlian' };
+export const metadata = { title: 'Sertifikat dan SIO' };
 
 const pct = (n, t) => (t ? `${((n / t) * 100).toFixed(1).replace('.', ',')}%` : '0%');
 
@@ -22,10 +22,10 @@ export default async function Page({ searchParams }) {
     data = null;
   }
   const k = data && data.kpi;
-  const isP = f.v === 'permit';
-  const keepV = isP ? 'permit' : '';
+  const isP = f.v === 'sio';
+  const keepV = isP ? 'sio' : '';
   const tiles = k ? [
-    [isP ? 'Total permit' : 'Total sertifikat', k.total, `${k.orang} orang`, 'var(--c-plan)', ''],
+    [isP ? 'Total SIO' : 'Total sertifikat', k.total, `${k.orang} orang`, 'var(--c-plan)', ''],
     ['Aktif', k.ok, `sisa lebih dari ${SOON_DAYS} hari`, '#0d9488', 'ok'],
     ['Segera habis', k.soon, `${SOON_DAYS} hari atau kurang`, '#f59e0b', 'soon'],
     ['Kedaluwarsa', k.exp, `${k.orangExp} orang perlu diperbarui`, '#dc2626', 'exp'],
@@ -35,7 +35,7 @@ export default async function Page({ searchParams }) {
     <>
       <div className="row noprint" role="tablist" aria-label="Kelompok">
         <Link className={`chip${f.v === 'sert' ? ' on' : ''}`} href={`/admin/sertifikat${qs({ st: f.st, q: f.q })}`}>Sertifikat{data ? ` (${data.nSert})` : ''}</Link>
-        <Link className={`chip${f.v === 'permit' ? ' on' : ''}`} href={`/admin/sertifikat${qs({ v: 'permit', st: f.st, q: f.q })}`}>Permit keahlian{data ? ` (${data.nPermit})` : ''}</Link>
+        <Link className={`chip${f.v === 'sio' ? ' on' : ''}`} href={`/admin/sertifikat${qs({ v: 'sio', st: f.st, q: f.q })}`}>SIO{data ? ` (${data.nSio})` : ''}</Link>
       </div>
 
       {!data && <div className="card empty"><p className="muted">Tabel sertifikat belum siap. Muat ulang halaman ini setelah aplikasi dijalankan ulang, atau jalankan db/migrations/010-sertifikat.sql.</p></div>}
@@ -44,8 +44,13 @@ export default async function Page({ searchParams }) {
         <>
           {k.exp > 0 && (
             <div className="card kal-warn noprint" role="alert">
-              <div><b>{k.exp} {isP ? 'permit' : 'sertifikat'} kedaluwarsa</b> ({k.orangExp} orang). Pemegangnya tidak boleh ditugaskan pada pekerjaan yang mewajibkan sertifikat tersebut sampai diperpanjang.</div>
+              <div><b>{k.exp} {isP ? 'SIO' : 'sertifikat'} kedaluwarsa</b> ({k.orangExp} orang). Pemegangnya tidak boleh ditugaskan pada pekerjaan yang mewajibkan sertifikat tersebut sampai diperpanjang.</div>
               <Link className="btn primary" href={`/admin/sertifikat${qs({ v: keepV, st: 'exp' })}`}>Lihat yang kedaluwarsa</Link>
+            </div>
+          )}
+          {isP && k.tanpaSert > 0 && (
+            <div className="card kal-warn noprint" role="alert">
+              <div><b>{k.tanpaSert} SIO belum punya sertifikat yang berlaku.</b> SIO hanya sah bila pemegangnya sudah memiliki sertifikat kompetensi. Lengkapi sertifikatnya di Data &amp; Excel, tab Sertifikat.</div>
             </div>
           )}
           <div className="kpis">
@@ -59,7 +64,7 @@ export default async function Page({ searchParams }) {
           </div>
 
           <form className="card filters" method="get" action="/admin/sertifikat">
-            {isP && <input type="hidden" name="v" value="permit" />}
+            {isP && <input type="hidden" name="v" value="sio" />}
             <div className="filter-grid">
               <label className="field"><span>Status</span>
                 <select name="st" defaultValue={f.st}>
@@ -70,11 +75,11 @@ export default async function Page({ searchParams }) {
                   <option value="old">Riwayat (sudah diperbarui)</option>
                 </select>
               </label>
-              {!isP && (
+              {(
               <label className="field"><span>Jenis sertifikat</span>
                 <select name="j" defaultValue={f.j}>
                   <option value="">(Semua)</option>
-                  {SERT_JENIS.filter((j) => j.key !== 'internal').map((j) => <option key={j.key} value={j.key}>{j.short}</option>)}
+                  {SERT_JENIS.filter((j) => j.key !== 'lainnya' && SIO_KEYS.includes(j.key) === isP).map((j) => <option key={j.key} value={j.key}>{j.short}</option>)}
                 </select>
               </label>
               )}
@@ -84,13 +89,16 @@ export default async function Page({ searchParams }) {
             <noscript><button className="btn primary">Terapkan</button></noscript>
           </form>
 
-          <h2 className="sec">{isP ? 'Daftar permit keahlian' : 'Daftar sertifikat'} ({data.rows.length})</h2>
+          <div className="row spread">
+            <h2 className="sec">{isP ? 'Daftar SIO' : 'Daftar sertifikat'} ({data.rows.length})</h2>
+            {isP && data.rows.length > 0 && <Link className="btn primary noprint" href="/admin/sertifikat/kartu" target="_blank">Cetak semua kartu SIO aktif</Link>}
+          </div>
           <div className="tscroll uji-list">
             <table>
               <thead>
                 <tr>
-                  <th className="no">No</th><th>Nama</th><th>Jabatan</th><th>Jenis sertifikat</th><th>Bidang / kualifikasi</th><th>No. sertifikat</th><th>Penerbit</th>
-                  <th>Tanggal terbit</th><th>Berlaku sampai</th><th>Sisa</th><th>Status</th><th>File</th>
+                  <th className="no">No</th><th>Nama</th><th>Jabatan</th><th>{isP ? 'Jenis SIO' : 'Jenis sertifikat'}</th><th>Bidang / kualifikasi</th><th>No. sertifikat</th><th>Penerbit</th>
+                  <th>Tanggal terbit</th><th>Berlaku sampai</th><th>Sisa</th>{isP && <th>Sertifikat</th>}<th>Status</th><th>File</th>{isP && <th className="noprint">Cetak</th>}
                 </tr>
               </thead>
               <tbody>
@@ -99,19 +107,21 @@ export default async function Page({ searchParams }) {
                     <td className="no">{i + 1}</td>
                     <td><b>{r.nama}</b></td>
                     <td>{r.jabatan || '–'}</td>
-                    <td>{isP ? 'Permit keahlian' : sertName(r.jenis_key)}</td>
+                    <td>{sertName(r.jenis_key)}</td>
                     <td>{r.bidang || '–'}</td>
                     <td>{r.no_sertifikat || '–'}</td>
                     <td>{r.penerbit || '–'}</td>
                     <td>{r.tgl_terbit ? fmtDate(r.tgl_terbit) : '–'}</td>
                     <td><b>{fmtDate(r.berlaku_sampai)}</b></td>
                     <td>{r.st.key === 'old' ? '–' : sisaText(r.st.days)}</td>
+                    {isP && <td>{r.ada_sert ? <span className="pill st-ok">Ada</span> : <span className="pill st-exp">Belum ada</span>}</td>}
                     <td><span className={`pill st-${r.st.key === 'old' ? 'ok' : r.st.key}`}>{r.st.label}</span></td>
                     <td>{r.file_id ? <SertFileLink id={r.file_id} page={r.file_page || 1} /> : '–'}</td>
+                    {isP && <td className="noprint">{r.latest ? <Link className="btn sm" href={`/admin/sertifikat/kartu?id=${r.id}`} target="_blank">Cetak kartu</Link> : '–'}</td>}
                   </tr>
                 ))}
                 {!data.rows.length && (
-                  <tr><td colSpan={12} className="muted" style={{ padding: 18 }}>{k.total ? 'Tidak ada sertifikat pada filter ini.' : (isP ? 'Belum ada pemegang sertifikat BNSP. Permit tampil otomatis begitu sertifikat BNSP ditambahkan.' : 'Belum ada data. Tambahkan lewat menu Data & Excel, tab Sertifikat.')}</td></tr>
+                  <tr><td colSpan={14} className="muted" style={{ padding: 18 }}>{k.total ? 'Tidak ada sertifikat pada filter ini.' : (isP ? 'Belum ada SIO. Tambahkan SIO lewat menu Data & Excel, tab Sertifikat.' : 'Belum ada data. Tambahkan lewat menu Data & Excel, tab Sertifikat.')}</td></tr>
                 )}
               </tbody>
             </table>
@@ -123,7 +133,7 @@ export default async function Page({ searchParams }) {
             <table className="gt-fit">
               <thead><tr><th className="l">Jenis sertifikat</th><th>Acuan masa berlaku</th><th className="l">Dasar</th></tr></thead>
               <tbody>
-                {SERT_JENIS.filter((j) => j.key !== 'lainnya' && (j.key === 'internal') === isP).map((j) => (
+                {SERT_JENIS.filter((j) => j.key !== 'lainnya' && SIO_KEYS.includes(j.key) === isP).map((j) => (
                   <tr key={j.key}><td className="l"><b>{j.short}</b><br /><span className="muted small">{j.name}</span></td><td>{j.tahun ? `${j.tahun} tahun` : 'Sesuai sertifikat'}</td><td className="l">{j.dasar}</td></tr>
                 ))}
               </tbody>

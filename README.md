@@ -185,3 +185,5 @@ Logo KPP Mining, CISS, dan ASTO ada di `public/logos` (kpp.png, ciss.png, asto.p
 - **Sertifikat**: judul, tombol tambah/upload, kolom NRP, dan kolom Aksi dihilangkan dari halaman Sertifikat. Ditambah kelompok **Permit keahlian** (jenis "Permit keahlian", sebelumnya "Izin internal") dengan ringkasan dan status sendiri. Kolom NRP juga dihapus dari editor, template, dan ekspor Excel (data NRP lama di database tidak dihapus).
 - v6.8.2: tombol Lihat / Buka file sertifikat memakai alamat langsung (`file?id=N&view=1`) untuk file sampai 3 MB, tidak lagi lewat blob di tab kosong (sering blank di HP / Safari / aplikasi). Bila isi file di database rusak, muncul pesan jelas untuk upload ulang.
 - v6.8.3: file sertifikat tampil langsung di jendela pratinjau aplikasi; permit keahlian otomatis untuk pemegang sertifikat BNSP; tombol impor/tambah/kelola Recom, Kalibrasi, P2H, Uji riksa dipindah ke Data & Excel.
+- v6.8.4: Permit keahlian diganti SIO (dicatat sendiri, ditandai bila pemegangnya belum punya sertifikat).
+- v6.8.5: kartu SIO internal yang bisa dicetak (8 kartu per A4 atau per orang), nama perusahaan lewat variabel COMPANY_NAME.
