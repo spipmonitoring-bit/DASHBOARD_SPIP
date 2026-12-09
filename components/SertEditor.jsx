@@ -123,13 +123,23 @@ export default function SertEditor({ initial = null }) {
           texts.forEach((t, i) => pages.push({ page: i + 1, text: scan.includes(i + 1) ? ocr[i + 1] || '' : t, ocr: scan.includes(i + 1) }));
         }
         let made = 0;
-        pages.forEach((p) => {
-          const r = parseSertText(p.text);
-          if (r) {
-            newRows.push({ ...blank(), ...r, catatan: [r.catatan, p.ocr ? `OCR ${f.name}${pages.length > 1 ? ` hal. ${p.page}` : ''}, periksa ulang` : `PDF ${f.name}${pages.length > 1 ? ` hal. ${p.page}` : ''}`].filter(Boolean).join('. '), _src: si, _page: p.page });
-            made += 1;
-          }
-        });
+        const label = (p) => (p.ocr ? 'Hasil OCR, periksa ulang' : '');
+        const parsed = pages.map((p) => ({ p, r: parseSertText(p.text) }));
+        const full = parsed.filter((x) => x.r && x.r.berlaku_sampai);
+        // Satu sertifikat sering terdiri dari 2 halaman (depan: nama dan nomor, belakang: tanggal ditetapkan). Bila kurang dari 2 halaman
+        // yang lengkap, seluruh teks file (maks 4 halaman) dibaca sebagai satu sertifikat.
+        const merged = full.length < 2 && pages.length > 1 && pages.length <= 4 ? parseSertText(pages.map((p) => p.text).join('\n')) : null;
+        if (merged && merged.berlaku_sampai) {
+          newRows.push({ ...blank(), ...merged, catatan: [merged.catatan, pages.some((p) => p.ocr) ? 'Hasil OCR, periksa ulang' : ''].filter(Boolean).join('. '), _src: si, _page: 1 });
+          made += 1;
+        } else {
+          parsed.forEach(({ p, r }) => {
+            if (r) {
+              newRows.push({ ...blank(), ...r, catatan: [r.catatan, label(p)].filter(Boolean).join('. '), _src: si, _page: p.page });
+              made += 1;
+            }
+          });
+        }
         if (!made) newRows.push({ ...blank(), jenis_key: 'lainnya', catatan: `${f.name}: isi belum terbaca, isi manual sambil melihat file`, _src: si, _page: 1 });
         notes.push(made ? `${f.name}: ${made} sertifikat terisi otomatis. Periksa nama, jenis, nomor, dan tanggal.` : `${f.name}: isi tidak terbaca otomatis, isi manual.`);
         if (f.size > MAX_SERT_FILE) notes.push(`${f.name} lebih dari 25 MB, datanya disimpan tanpa lampiran file.`);
