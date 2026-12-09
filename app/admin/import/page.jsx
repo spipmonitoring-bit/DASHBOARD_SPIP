@@ -1,77 +1,44 @@
-import { db } from '@/lib/db';
 import Link from 'next/link';
-import ImportClient from './ImportClient';
 import { isUnlocked } from '@/lib/guard';
-import DownloadCenter from '@/components/DownloadCenter';
-import { filterOptions } from '@/lib/stats';
-import { jakartaToday } from '@/lib/format';
 import { LockScreen, RelockButton } from '@/components/MappingLock';
-import ChecklistImport from '@/components/ChecklistImport';
-import { loadTemplates } from '@/lib/checklistStore';
+import MappingView from './views/MappingView';
+import QrView from './views/QrView';
+import ChecklistView from './views/ChecklistView';
+import ToolsView from './views/ToolsView';
+import SertView from './views/SertView';
 
 export const dynamic = 'force-dynamic';
 export const fetchCache = 'force-no-store';
 export const revalidate = 0;
 export const metadata = { title: 'Data & Excel' };
 
-export default async function Page() {
-  if (!(await isUnlocked())) return <LockScreen title="Data & Excel terkunci" hint="Masukkan kata sandi untuk membuka impor dan unduhan data." />;
-  const options = await filterOptions();
-  const cls = (await loadTemplates({ withHidden: true })).map((t) => ({ k: t.k, n: t.n }));
-  const today = jakartaToday();
-  const [c] = await db()`
-    SELECT COUNT(*)::int AS total,
-           COUNT(*) FILTER (WHERE is_active)::int AS aktif,
-           (SELECT COUNT(*)::int FROM inspections WHERE kind = 'inspeksi') AS inspeksi
-      FROM assets`;
+const TABS = [
+  ['excel', 'Data & Excel', ToolsView],
+  ['mapping', 'Mapping', MappingView],
+  ['qr', 'QR', QrView],
+  ['checklist', 'Checklist', ChecklistView],
+  ['sertifikat', 'Sertifikat', SertView],
+];
 
+// Satu halaman terkunci untuk Data & Excel, Mapping, QR, Checklist, dan pengelolaan sertifikat.
+export default async function Page({ searchParams }) {
+  if (!(await isUnlocked())) return <LockScreen title="Data & Excel terkunci" hint="Masukkan kata sandi untuk membuka Data & Excel, Mapping, QR, Checklist, dan pengelolaan sertifikat." />;
+  const sp = searchParams || {};
+  const want = Array.isArray(sp.tab) ? sp.tab[0] : sp.tab;
+  const cur = TABS.find((t) => t[0] === want) || TABS[0];
+  const View = cur[2];
   return (
     <>
-      <div className="page-h row spread">
-        <div>
+      <div className="page-h row spread noprint">
         <h1>Data &amp; Excel</h1>
-        <p className="muted">
-          {c.aktif.toLocaleString('id-ID')} aset aktif dari {c.total.toLocaleString('id-ID')} aset · {c.inspeksi.toLocaleString('id-ID')} inspeksi tersimpan.
-        </p>
-        </div>
         <RelockButton />
       </div>
-
-      <section className="card">
-        <h2>Impor dari Excel</h2>
-        <p className="muted">
-          Pakai ekspor dari dashboard Tableau (tab Mapping Detail Jenis &amp; Lokasi) atau template di bawah. Header dikenali otomatis. Setiap aset baru otomatis mendapat link dan QR sendiri.
-        </p>
-        <ImportClient />
-      </section>
-
-      <section className="card">
-        <h2>Impor daftar checklist dari Excel</h2>
-        <p className="muted">
-          Tambah banyak checklist sekaligus atau perbarui poin checklist yang sudah ada. Kolom: Item SPIP, Dasar regulasi / acuan, Poin pemeriksaan (satu per baris), dan Kata kunci jenis aset. Pratinjau tampil sebelum disimpan.
-        </p>
-        <ChecklistImport existing={cls} />
-      </section>
-
-      <section className="card">
-        <h2>Sertifikat keahlian personel</h2>
-        <p className="muted">Upload PDF atau foto sertifikat (SIO, lisensi K3, BNSP, Ahli K3, dll.), kolom terisi otomatis dan status aktif / kedaluwarsa dihitung dari masa berlaku.</p>
-        <div className="row">
-          <Link className="btn primary" href="/admin/sertifikat/tambah">+ Tambah / impor / upload sertifikat</Link>
-          <Link className="btn" href="/admin/sertifikat">Lihat status</Link>
-        </div>
-      </section>
-
-      <section className="card">
-        <h2>Uji riksa peralatan</h2>
-        <p className="muted">Riwayat sertifikat dan masa berlaku uji riksa. Impor Excel dan upload PDF selalu tampil di pratinjau yang bisa diedit sebelum disimpan.</p>
-        <div className="row">
-          <Link className="btn primary" href="/admin/uji-riksa/tambah">+ Tambah / impor / upload PDF</Link>
-          <Link className="btn" href="/admin/uji-riksa">Lihat status expired</Link>
-        </div>
-      </section>
-
-      <DownloadCenter options={options} year={Number(today.slice(0, 4))} today={today} />
+      <nav className="row noprint" aria-label="Bagian Data & Excel" style={{ flexWrap: 'wrap', marginBottom: 12 }}>
+        {TABS.map(([k, label]) => (
+          <Link key={k} className={`chip${k === cur[0] ? ' on' : ''}`} href={`/admin/import${k === 'excel' ? '' : `?tab=${k}`}`} aria-current={k === cur[0] ? 'page' : undefined}>{label}</Link>
+        ))}
+      </nav>
+      <View searchParams={sp} />
     </>
   );
 }

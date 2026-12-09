@@ -172,3 +172,14 @@ Logo KPP Mining, CISS, dan ASTO ada di `public/logos` (kpp.png, ciss.png, asto.p
 - v6.7.1: pembacaan sertifikat dua halaman (depan + daftar unit kompetensi, mis. SKK konstruksi BNSP/LSP) digabung menjadi satu sertifikat; membaca "berlaku untuk 5 (lima) tahun" + "Ditetapkan di …, tanggal"; nomor sertifikat di baris bawah label; okupasi sebagai bidang; baris teks PDF dipisah menurut posisi vertikal.
 - v6.7.3: isian otomatis sertifikat diringkas (catatan hanya bila tanggal berakhir dihitung atau hasil OCR; tanpa nama file / no. registrasi).
 - v6.7.3: pembaca sertifikat diperbaiki (format BNSP/LSP, SKTTK, kartu SIO Kemnaker; OCR mengabaikan pita watermark BNSP; tanggal tanpa spasi, "Pada tanggal", "berlaku untuk: N tahun").
+
+## v6.8
+- **Commissioning / Re-commissioning unit** (menu *Recom*, `/admin/recom`): daftar unit, status (Berlaku / Segera habis ≤60 hari / Expired / Belum recom / SCRAP / MUTASI / STANDBY / BREAKDOWN), ringkasan per area, temuan deviasi (OPEN/PROGRESS/CLOSED) per unit, dan impor Excel (`/admin/recom/impor`, format *Monitoring Recomisioning*: satu sheet per area, sheet SUMMARY dilewati).
+- Masa berlaku default **6 bulan** (asumsi dari "Semester I 2027"); dapat diubah saat impor atau per catatan. Berlaku sampai = tanggal lulus (jika ada) atau tanggal recom + masa berlaku.
+- Tabel baru `recom_unit`, `recom_log`, `recom_dev` (dibuat otomatis; atau jalankan `db/migrations/011-recom.sql`). Ekspor Excel tersedia di Pusat Unduhan.
+- Sertifikat keahlian: simpan data **tetap berhasil** walau unggah file gagal atau ID file hilang (file yang gagal dilaporkan); unggah file per bagian memakai query `?part=&id=`; kegagalan baca PDF kini menampilkan alasan dan baris isian manual.
+
+## v6.8.1
+- **Data & Excel** (`/admin/import`) kini satu halaman bertab dengan satu kunci kata sandi: Data & Excel, Mapping, QR, Checklist, dan Sertifikat (tambah / upload, edit, hapus). Menu Mapping, QR, dan Checklist dihapus dari bilah menu; alamat lama otomatis dialihkan ke tab yang sesuai.
+- Halaman **Pengawas** dihapus.
+- **Sertifikat**: judul, tombol tambah/upload, kolom NRP, dan kolom Aksi dihilangkan dari halaman Sertifikat. Ditambah kelompok **Permit keahlian** (jenis "Permit keahlian", sebelumnya "Izin internal") dengan ringkasan dan status sendiri. Kolom NRP juga dihapus dari editor, template, dan ekspor Excel (data NRP lama di database tidak dihapus).

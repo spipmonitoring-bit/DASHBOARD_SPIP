@@ -73,6 +73,18 @@ export async function register() {
       created_at TIMESTAMPTZ NOT NULL DEFAULT now(), updated_at TIMESTAMPTZ NOT NULL DEFAULT now())`);
     await sql.query('CREATE UNIQUE INDEX IF NOT EXISTS sertifikat_ahli_uniq ON sertifikat_ahli (person_key, jenis_key, bidang, berlaku_sampai)');
     await sql.query('CREATE INDEX IF NOT EXISTS sertifikat_ahli_exp_idx ON sertifikat_ahli (berlaku_sampai)');
+    await sql.query("CREATE TABLE IF NOT EXISTS recom_unit (id BIGSERIAL PRIMARY KEY, kode TEXT NOT NULL, merk TEXT NOT NULL DEFAULT '', perusahaan TEXT NOT NULL DEFAULT '', area TEXT NOT NULL DEFAULT '', is_active BOOLEAN NOT NULL DEFAULT true, created_at TIMESTAMPTZ NOT NULL DEFAULT now())");
+    await sql.query('CREATE UNIQUE INDEX IF NOT EXISTS recom_unit_kode_uniq ON recom_unit (upper(kode))');
+    await sql.query(`CREATE TABLE IF NOT EXISTS recom_log (
+      id BIGSERIAL PRIMARY KEY, unit_id BIGINT NOT NULL REFERENCES recom_unit(id) ON DELETE CASCADE, tipe TEXT NOT NULL DEFAULT 'recommissioning',
+      periode TEXT NOT NULL DEFAULT '', tgl_recom DATE, tgl_lulus DATE, berlaku_sampai DATE, status_recom TEXT NOT NULL DEFAULT 'Belum Recom',
+      hm NUMERIC, e_drive DATE, keterangan TEXT NOT NULL DEFAULT '', created_at TIMESTAMPTZ NOT NULL DEFAULT now(), updated_at TIMESTAMPTZ NOT NULL DEFAULT now())`);
+    await sql.query('CREATE UNIQUE INDEX IF NOT EXISTS recom_log_uniq ON recom_log (unit_id, tipe, periode)');
+    await sql.query('CREATE INDEX IF NOT EXISTS recom_log_exp_idx ON recom_log (berlaku_sampai)');
+    await sql.query(`CREATE TABLE IF NOT EXISTS recom_dev (
+      id BIGSERIAL PRIMARY KEY, log_id BIGINT NOT NULL REFERENCES recom_log(id) ON DELETE CASCADE, deviasi TEXT NOT NULL,
+      kode_bahaya TEXT NOT NULL DEFAULT '', pic TEXT NOT NULL DEFAULT '', follow_up TEXT NOT NULL DEFAULT 'OPEN')`);
+    await sql.query('CREATE INDEX IF NOT EXISTS recom_dev_log_idx ON recom_dev (log_id)');
     // Indeks untuk mempercepat dashboard, riwayat, dan temuan.
     await sql.query('CREATE INDEX IF NOT EXISTS inspections_kind_date_idx ON inspections (kind, inspected_on)');
     await sql.query('CREATE INDEX IF NOT EXISTS inspections_asset_kind_idx ON inspections (asset_id, kind, inspected_on DESC)');

@@ -3,6 +3,7 @@ import * as XLSX from 'xlsx';
 import { db } from '@/lib/db';
 import { loadTemplates } from '@/lib/checklistStore';
 import { fmtDate, jakartaToday } from '@/lib/format';
+import { recomStatus, tipeName } from '@/lib/recomShared';
 import { sertName, sertStatus, sisaText as sertSisa } from '@/lib/sertShared';
 import { baseUrl } from '@/lib/url';
 import { isUnlockedReq } from '@/lib/guard';
@@ -34,7 +35,7 @@ function file(wb, name) {
 export async function GET(req) {
   const type = new URL(req.url).searchParams.get('type');
   // Data master aset dan template impor ikut terkunci seperti halaman Data & Excel.
-  if ((type === 'assets' || type === 'template' || type === 'ujiriksa' || type === 'ujiriksa-template' || type === 'sertifikat') && !(await isUnlockedReq(req))) {
+  if ((type === 'assets' || type === 'template' || type === 'ujiriksa' || type === 'ujiriksa-template' || type === 'sertifikat' || type === 'recom') && !(await isUnlockedReq(req))) {
     return NextResponse.json({ error: 'Terkunci. Buka kunci terlebih dahulu di halaman Data & Excel.' }, { status: 423 });
   }
   const sql = db();
@@ -102,17 +103,33 @@ export async function GET(req) {
     return file(wb, 'template-checklist-spip.xlsx');
   }
 
+  if (type === 'recom') {
+    const rows = await sql`
+      SELECT u.kode, u.merk, u.perusahaan, u.area, l.tipe, l.periode, l.tgl_recom::text AS a, l.tgl_lulus::text AS b, l.berlaku_sampai::text AS c, l.status_recom, l.hm::float8 AS hm, l.e_drive::text AS e, l.keterangan,
+             (SELECT count(*) FROM recom_dev x WHERE x.log_id = l.id AND x.follow_up <> 'CLOSED')::int AS open_n, (SELECT count(*) FROM recom_dev x WHERE x.log_id = l.id AND x.follow_up = 'CLOSED')::int AS closed_n
+        FROM recom_unit u LEFT JOIN LATERAL (SELECT * FROM recom_log x WHERE x.unit_id = u.id ORDER BY COALESCE(x.tgl_lulus, x.tgl_recom, x.created_at::date) DESC, x.id DESC LIMIT 1) l ON true
+       WHERE u.is_active ORDER BY u.area, u.kode`;
+    const today = jakartaToday();
+    const aoa = [['No', 'Kode unit', 'Merk / model', 'Perusahaan', 'Area', 'Jenis', 'Periode', 'KM / HM', 'Tanggal recom', 'Tanggal lulus', 'Berlaku sampai', 'Sisa', 'Status', 'Temuan open', 'Temuan closed', 'Tanggal upload E-DRIVE', 'Keterangan']];
+    rows.forEach((r, i) => {
+      const st = recomStatus(r.status_recom || 'Belum Recom', r.c, today);
+      aoa.push([i + 1, r.kode, r.merk, r.perusahaan, r.area, r.tipe ? tipeName(r.tipe) : '', r.periode || '', r.hm ?? '', r.a ? fmtDate(r.a) : '', r.b ? fmtDate(r.b) : '', r.c ? fmtDate(r.c) : '', r.c ? sertSisa(st.days) : '', st.label, r.open_n, r.closed_n, r.e ? fmtDate(r.e) : '', r.keterangan || '']);
+    });
+    XLSX.utils.book_append_sheet(wb, sheet(aoa, [5, 12, 22, 12, 28, 16, 18, 10, 14, 14, 14, 16, 14, 10, 10, 16, 30]), 'Recom unit');
+    return file(wb, `recom-unit-${stamp}.xlsx`);
+  }
+
   if (type === 'sertifikat') {
     const rows = await sql`
-      SELECT nama, nrp, jabatan, jenis_key, bidang, no_sertifikat, penerbit, tgl_terbit::text AS t, berlaku_sampai::text AS b, catatan
+      SELECT nama, jabatan, jenis_key, bidang, no_sertifikat, penerbit, tgl_terbit::text AS t, berlaku_sampai::text AS b, catatan
         FROM sertifikat_ahli ORDER BY nama, jenis_key, berlaku_sampai DESC`;
     const today = jakartaToday();
-    const aoa = [['No', 'Nama', 'NRP', 'Jabatan', 'Jenis sertifikat', 'Bidang / kualifikasi', 'No. sertifikat', 'Penerbit', 'Tanggal terbit', 'Berlaku sampai', 'Sisa', 'Status', 'Catatan']];
+    const aoa = [['No', 'Nama', 'Jabatan', 'Jenis sertifikat', 'Bidang / kualifikasi', 'No. sertifikat', 'Penerbit', 'Tanggal terbit', 'Berlaku sampai', 'Sisa', 'Status', 'Catatan']];
     rows.forEach((r, i) => {
       const st = sertStatus(r.b, today);
-      aoa.push([i + 1, r.nama, r.nrp, r.jabatan, sertName(r.jenis_key), r.bidang, r.no_sertifikat, r.penerbit, r.t ? fmtDate(r.t) : '', fmtDate(r.b), sertSisa(st.days), st.label, r.catatan]);
+      aoa.push([i + 1, r.nama, r.jabatan, sertName(r.jenis_key), r.bidang, r.no_sertifikat, r.penerbit, r.t ? fmtDate(r.t) : '', fmtDate(r.b), sertSisa(st.days), st.label, r.catatan]);
     });
-    XLSX.utils.book_append_sheet(wb, sheet(aoa, [5, 26, 10, 22, 30, 28, 24, 26, 14, 14, 16, 14, 30]), 'Sertifikat keahlian');
+    XLSX.utils.book_append_sheet(wb, sheet(aoa, [5, 26, 22, 30, 28, 24, 26, 14, 14, 16, 14, 30]), 'Sertifikat keahlian');
     return file(wb, `sertifikat-keahlian-${stamp}.xlsx`);
   }
 

@@ -47,7 +47,7 @@ export default async function Page({ searchParams }) {
         <h1>Belum ada data aset</h1>
         <p className="muted">Tambahkan aset langsung di aplikasi lewat menu Mapping (terkunci kata sandi). Setiap aset otomatis mendapat link dan QR sendiri.</p>
         <div className="row" style={{ justifyContent: 'center' }}>
-          <Link className="btn primary" href="/admin/mapping">Tambah aset langsung</Link>
+          <Link className="btn primary" href="/admin/import?tab=mapping">Tambah aset langsung</Link>
           <Link className="btn ghost" href="/admin/import">Atau impor dari Excel</Link>
         </div>
       </div>

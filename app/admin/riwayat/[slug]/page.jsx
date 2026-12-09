@@ -50,7 +50,7 @@ export default async function Page({ params }) {
           </div>
           <div className="row noprint">
             <Link className="btn primary" href={`/i/${a.slug}`} target="_blank">Isi checklist</Link>
-            <Link className="btn" href="/admin/mapping">Mapping</Link>
+            <Link className="btn" href="/admin/import?tab=mapping">Mapping</Link>
           </div>
         </div>
       </div>

@@ -13,7 +13,7 @@ export default async function Page({ searchParams }) {
   if (!(await isUnlocked())) return <LockScreen title="Edit sertifikat terkunci" />;
   const id = Number((Array.isArray(searchParams?.id) ? searchParams.id[0] : searchParams?.id) || 0);
   const row = Number.isInteger(id) && id > 0 ? await loadSertById(id).catch(() => null) : null;
-  if (!row) return <div className="card empty"><p className="muted">Sertifikat tidak ditemukan.</p><Link className="btn" href="/admin/sertifikat">Kembali</Link></div>;
+  if (!row) return <div className="card empty"><p className="muted">Sertifikat tidak ditemukan.</p><Link className="btn" href="/admin/import?tab=sertifikat">Kembali</Link></div>;
   return (
     <>
       <div className="page-h row" style={{ justifyContent: 'space-between' }}>

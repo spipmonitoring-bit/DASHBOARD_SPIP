@@ -16,9 +16,10 @@ export async function POST(req) {
   const buf = Buffer.from(await req.arrayBuffer());
   if (!buf.length) return bad('File kosong.');
   if (buf.length > CHUNK + 1024) return bad('Potongan terlalu besar.', 413);
-  const part = Number(req.headers.get('x-part') || 0);
+  const qs = (() => { try { return new URL(req.url).searchParams; } catch { return new URLSearchParams(); } })();
+  const part = Number(qs.get('part') || req.headers.get('x-part') || 0);
   if (part > 0) {
-    const id = Number(req.headers.get('x-id'));
+    const id = Number(qs.get('id') || req.headers.get('x-id'));
     if (!Number.isInteger(id) || id <= 0) return bad('ID file tidak valid.');
     const rows = await db().query(
       `UPDATE uji_riksa_file SET data = data || decode($2, 'base64'), size_bytes = size_bytes + $3

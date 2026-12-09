@@ -7,6 +7,15 @@ import { SERT_BY_KEY, clean, personKey, sertErrors } from '@/lib/sertShared';
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
+// Hapus referensi file yang tidak ada (mis. unggahan gagal) supaya data tetap tersimpan tanpa lampiran.
+async function dropMissingFiles(rows) {
+  const ids = [...new Set(rows.map((r) => r.file_id).filter(Boolean))];
+  if (!ids.length) return;
+  const have = await db().query('SELECT id FROM sertifikat_file WHERE id = ANY($1::bigint[])', [ids]);
+  const ok = new Set(have.map((x) => Number(x.id)));
+  rows.forEach((r) => { if (r.file_id && !ok.has(r.file_id)) { r.file_id = null; r.file_page = null; } });
+}
+
 const bad = (error, status = 400) => NextResponse.json({ error }, { status });
 
 function norm(r) {
@@ -33,6 +42,7 @@ export async function POST(req) {
   const errs = [];
   rows.forEach((r, i) => sertErrors(r).forEach((m) => errs.push(`Baris ${i + 1}: ${m}`)));
   if (errs.length) return bad(errs.slice(0, 8).join('. '));
+  await dropMissingFiles(rows);
   const uniq = new Map();
   rows.forEach((r) => uniq.set(`${r.person_key}|${r.jenis_key}|${r.bidang}|${r.berlaku_sampai}`, r));
   await db().query(
@@ -57,6 +67,7 @@ export async function PUT(req) {
   const r = norm(body);
   const e = sertErrors(r);
   if (e.length) return bad(e.join('. '));
+  await dropMissingFiles([r]);
   const dup = await db().query(
     `SELECT 1 FROM sertifikat_ahli WHERE person_key = $1 AND jenis_key = $2 AND bidang = $3 AND berlaku_sampai = $4 AND id <> $5`,
     [r.person_key, r.jenis_key, r.bidang, r.berlaku_sampai, id]);

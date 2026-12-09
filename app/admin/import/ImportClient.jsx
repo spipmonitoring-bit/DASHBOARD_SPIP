@@ -282,7 +282,7 @@ export default function ImportClient() {
         <div className="notice ok">
           Impor selesai: {result.count.toLocaleString('id-ID')} baris diproses, {result.active.toLocaleString('id-ID')} aset aktif.
           {result.deactivated > 0 && <> {result.deactivated.toLocaleString('id-ID')} aset ditandai tidak aktif.</>}{' '}
-          <Link href="/admin/mapping">Lihat mapping</Link> atau <Link href="/admin/qr">cetak QR</Link>.
+          <Link href="/admin/import?tab=mapping">Lihat mapping</Link> atau <Link href="/admin/import?tab=qr">cetak QR</Link>.
         </div>
       )}
     </div>
