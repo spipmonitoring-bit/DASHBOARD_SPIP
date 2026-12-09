@@ -10,11 +10,10 @@ import { ocrImage, ocrPages, pageTexts } from '@/lib/pdfRead';
 import { MAX_SERT_FILE, fetchSertUrl, uploadSertFile } from '@/lib/sertClient';
 
 const pad = (n) => String(n).padStart(2, '0');
-const blank = () => ({ nama: '', nrp: '', jabatan: '', jenis_key: '', bidang: '', no_sertifikat: '', penerbit: '', tgl_terbit: '', berlaku_sampai: '', catatan: '' });
+const blank = () => ({ nama: '', jabatan: '', jenis_key: '', bidang: '', no_sertifikat: '', penerbit: '', tgl_terbit: '', berlaku_sampai: '', catatan: '' });
 const norm = (h) => String(h).toLowerCase().replace(/[^a-z0-9]/g, '');
 const HEADS = {
   nama: ['nama', 'namapemegang', 'namalengkap', 'name'],
-  nrp: ['nrp', 'nik', 'nomorinduk'],
   jabatan: ['jabatan', 'posisi', 'position'],
   jenis_key: ['jenissertifikat', 'jenis', 'kategori', 'jenislisensi'],
   bidang: ['bidang', 'kualifikasi', 'kompetensi', 'skema', 'klasifikasi', 'sebagai'],
@@ -60,10 +59,10 @@ function parseSheet(wb) {
 
 function downloadTemplate() {
   const ws = XLSX.utils.aoa_to_sheet([
-    ['Nama', 'NRP', 'Jabatan', 'Jenis sertifikat', 'Bidang / kualifikasi', 'No. sertifikat', 'Penerbit', 'Tanggal terbit', 'Berlaku sampai', 'Catatan'],
-    ['Budi Santoso', 'A1234', 'Operator Forklift', 'Lisensi K3 / SIO angkat-angkut', 'Operator forklift', 'SIO/123/2024', 'Kemnaker', '2024-03-01', '2029-03-01', ''],
+    ['Nama', 'Jabatan', 'Jenis sertifikat', 'Bidang / kualifikasi', 'No. sertifikat', 'Penerbit', 'Tanggal terbit', 'Berlaku sampai', 'Catatan'],
+    ['Budi Santoso', 'Operator Forklift', 'Lisensi K3 / SIO angkat-angkut', 'Operator forklift', 'SIO/123/2024', 'Kemnaker', '2024-03-01', '2029-03-01', ''],
   ]);
-  ws['!cols'] = [24, 10, 22, 34, 26, 22, 24, 14, 14, 24].map((w) => ({ wch: w }));
+  ws['!cols'] = [24, 22, 34, 26, 22, 24, 14, 14, 24].map((w) => ({ wch: w }));
   const ref = XLSX.utils.aoa_to_sheet([['Jenis sertifikat (tulis persis atau mirip)', 'Dasar / acuan masa berlaku'], ...SERT_JENIS.map((j) => [j.short, j.dasar])]);
   ref['!cols'] = [{ wch: 40 }, { wch: 120 }];
   const wb = XLSX.utils.book_new();
@@ -144,7 +143,10 @@ export default function SertEditor({ initial = null }) {
         notes.push(made ? `${f.name}: ${made} sertifikat terisi otomatis. Periksa nama, jenis, nomor, dan tanggal.` : `${f.name}: isi tidak terbaca otomatis, isi manual.`);
         if (f.size > MAX_SERT_FILE) notes.push(`${f.name} lebih dari 25 MB, datanya disimpan tanpa lampiran file.`);
       } catch (err) {
-        notes.push(/ocr-load/.test(String(err && err.message)) ? `${f.name}: OCR butuh koneksi internet dan gagal dimuat. Isi manual.` : `${f.name}: gagal dibaca.`);
+        const why = String((err && err.message) || err || '').slice(0, 120);
+        notes.push(/ocr-load/.test(why) ? `${f.name}: OCR butuh koneksi internet dan gagal dimuat. Isi manual.` : `${f.name}: gagal dibaca otomatis (${why || 'tidak diketahui'}). Baris kosong dibuat, isi manual lalu simpan.`);
+        // Tetap sediakan baris kosong yang terhubung ke file, supaya tetap bisa diisi manual dan disimpan.
+        if (newSrcs.length > newRows.filter((r) => r._src !== undefined).length) newRows.push({ ...blank(), jenis_key: 'lainnya', _src: srcs.length + newSrcs.length - 1, _page: 1 });
       }
     }
     setSrcs((s) => [...s, ...newSrcs]);
@@ -180,17 +182,24 @@ export default function SertEditor({ initial = null }) {
     setMsg({ type: '', text: '' });
     try {
       const ids = {};
+      const gagal = [];
       const used = [...new Set(rows.map((r) => r._src).filter((x) => x !== undefined && x !== null))];
+      // Unggah file bersifat tambahan: bila gagal, data tetap disimpan tanpa lampiran supaya hasil edit tidak hilang.
       for (const si of used) {
         const s = srcs[si];
-        if (!s || s.file.size > MAX_SERT_FILE) continue;
+        if (!s) continue;
+        if (s.file.size > MAX_SERT_FILE) { gagal.push(`${s.file.name} (lebih dari 25 MB)`); continue; }
         setMsg({ type: '', text: `Mengunggah ${s.file.name}…` });
-        const up = await uploadSertFile(s.file);
-        if (up.locked) { router.refresh(); return; }
-        ids[si] = up.id;
+        try {
+          const up = await uploadSertFile(s.file);
+          if (up.locked) { router.refresh(); return; }
+          if (up.id) ids[si] = up.id; else gagal.push(s.file.name);
+        } catch {
+          gagal.push(s.file.name);
+        }
       }
       const payload = rows.map((r) => {
-        const { _src, _page, _file, ...rest } = r;
+        const { _src, _page, _file, nrp, ...rest } = r;
         return { ...rest, file_id: _src !== undefined && ids[_src] ? ids[_src] : (_file || undefined), file_page: _page };
       });
       const res = await fetch('/api/admin/sertifikat', {
@@ -200,8 +209,8 @@ export default function SertEditor({ initial = null }) {
       const data = await res.json().catch(() => ({}));
       if (res.status === 423) { router.refresh(); return; }
       if (!res.ok) throw new Error(data.error || 'Gagal menyimpan.');
-      setMsg({ type: 'ok', text: editId ? 'Perubahan tersimpan.' : `${data.saved} sertifikat tersimpan.` });
-      setTimeout(() => router.push('/admin/sertifikat'), 800);
+      setMsg({ type: 'ok', text: `${editId ? 'Perubahan tersimpan.' : `${data.saved} sertifikat tersimpan.`}${gagal.length ? ` File tidak terlampir: ${gagal.join(', ')}. Buka menu Edit lalu upload ulang filenya bila perlu.` : ''}` });
+      setTimeout(() => router.push('/admin/import?tab=sertifikat'), gagal.length ? 3500 : 800);
     } catch (e) {
       setMsg({ type: 'err', text: e.message });
     }
@@ -218,7 +227,7 @@ export default function SertEditor({ initial = null }) {
         {!editId && <button type="button" className="btn" onClick={() => xlsRef.current && xlsRef.current.click()}>Impor Excel</button>}
         <input ref={xlsRef} type="file" accept=".xlsx,.xls,.csv" hidden onChange={onXls} />
         {!editId && <button type="button" className="btn" onClick={downloadTemplate}>Template Excel</button>}
-        <Link className="btn" href="/admin/sertifikat">Batal</Link>
+        <Link className="btn" href="/admin/import?tab=sertifikat">Batal</Link>
       </div>
 
       <div className="uji-sum" aria-live="polite">
@@ -234,7 +243,7 @@ export default function SertEditor({ initial = null }) {
         <table>
           <thead>
             <tr>
-              <th className="no">No</th><th>Nama</th><th>NRP</th><th>Jabatan</th><th>Jenis sertifikat</th><th>Bidang / kualifikasi</th><th>No. sertifikat</th><th>Penerbit</th>
+              <th className="no">No</th><th>Nama</th><th>Jabatan</th><th>Jenis sertifikat</th><th>Bidang / kualifikasi</th><th>No. sertifikat</th><th>Penerbit</th>
               <th>Tanggal terbit</th><th>Berlaku sampai</th><th>Catatan</th><th>Status</th><th>File</th><th />
             </tr>
           </thead>
@@ -243,7 +252,6 @@ export default function SertEditor({ initial = null }) {
               <tr key={i} className={err.length ? 'uji-bad' : ''}>
                 <td className="no">{i + 1}</td>
                 <td><input style={{ minWidth: 160 }} value={r.nama} onChange={set(i, 'nama')} aria-label={`nama baris ${i + 1}`} /></td>
-                <td><input style={{ minWidth: 80 }} value={r.nrp} onChange={set(i, 'nrp')} aria-label={`nrp baris ${i + 1}`} /></td>
                 <td><input style={{ minWidth: 130 }} value={r.jabatan} onChange={set(i, 'jabatan')} aria-label={`jabatan baris ${i + 1}`} /></td>
                 <td>
                   <select value={r.jenis_key} onChange={setJenis(i)} aria-label={`jenis baris ${i + 1}`}>

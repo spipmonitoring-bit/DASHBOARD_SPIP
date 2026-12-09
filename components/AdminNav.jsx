@@ -11,13 +11,10 @@ const I = (d) => (
 const ICON = {
   dash: I(<><rect x="3" y="3" width="7" height="9" rx="1.5" /><rect x="14" y="3" width="7" height="5" rx="1.5" /><rect x="14" y="12" width="7" height="9" rx="1.5" /><rect x="3" y="16" width="7" height="5" rx="1.5" /></>),
   ach: I(<><path d="M3 17l6-6 4 4 8-8" /><path d="M15 7h6v6" /></>),
-  map: I(<><path d="M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.5C5 14.8 12 21 12 21z" /><circle cx="12" cy="9.5" r="2.5" /></>),
   his: I(<><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></>),
   tem: I(<><path d="M12 3l10 18H2L12 3z" /><path d="M12 10v4M12 17.5v.01" /></>),
-  qr: I(<><rect x="3" y="3" width="7" height="7" rx="1" /><rect x="14" y="3" width="7" height="7" rx="1" /><rect x="3" y="14" width="7" height="7" rx="1" /><path d="M14 14h3v3h-3zM20 14v.01M14 20h3M20 17v4" /></>),
-  pga: I(<><circle cx="9" cy="8" r="3.5" /><path d="M2.5 20c.6-3.6 3.2-5.5 6.5-5.5s5.9 1.9 6.5 5.5" /><path d="M17 11l1.8 1.8L22 9.5" /></>),
-  chk: I(<><rect x="4" y="3" width="16" height="18" rx="2" /><path d="M8 9l2 2 3-3M8 16h8" /></>),
   uji: I(<><path d="M12 3l8 3v6c0 4.5-3.4 8-8 9-4.6-1-8-4.5-8-9V6l8-3z" /><path d="M8.5 12l2.5 2.5 4.5-5" /></>),
+  rec: I(<><path d="M4 13l2-5a2 2 0 0 1 2-1h8a2 2 0 0 1 2 1l2 5v4H4z" /><circle cx="8" cy="17" r="1.5" /><circle cx="16" cy="17" r="1.5" /><path d="M9 11l2 2 4-4" /></>),
   ser: I(<><rect x="4" y="3" width="16" height="13" rx="2" /><path d="M8 8h8M8 11h5M9 16l-1 5 4-2 4 2-1-5" /></>),
   kal: I(<><circle cx="12" cy="13" r="8" /><path d="M12 13l3.5-3.5M12 5V3M9 3h6" /></>),
   p2h: I(<><rect x="3" y="9" width="18" height="8" rx="2" /><circle cx="7.5" cy="17.5" r="1.5" /><circle cx="16.5" cy="17.5" r="1.5" /><path d="M7 9V5h6l2 4M11 5v4" /></>),
@@ -27,16 +24,13 @@ const ICON = {
 const ITEMS = [
   ['/admin', 'Dashboard', 'Dashboard Summary SPIP', 'dash'],
   ['/admin/achievement', 'Achievement', 'Achievement SPIP', 'ach'],
-  ['/admin/mapping', 'Mapping', 'Mapping Detail Jenis & Lokasi', 'map'],
   ['/admin/riwayat', 'Riwayat', 'Riwayat inspeksi', 'his'],
   ['/admin/temuan', 'Temuan', 'Temuan', 'tem'],
-  ['/admin/pengawas', 'Pengawas', 'Pengawas', 'pga'],
-  ['/admin/qr', 'QR', 'QR aset', 'qr'],
-  ['/admin/checklist', 'Checklist', 'Daftar checklist', 'chk'],
   ['/admin/uji-riksa', 'Uji Riksa', 'Uji riksa peralatan', 'uji'],
   ['/admin/p2h', 'P2H', 'P2H operator (pemeriksaan harian)', 'p2h'],
   ['/admin/kalibrasi', 'Kalibrasi', 'Data kalibrasi alat ukur', 'kal'],
-  ['/admin/sertifikat', 'Sertifikat', 'Sertifikat keahlian personel', 'ser'],
+  ['/admin/recom', 'Recom', 'Commissioning dan Re-commissioning unit', 'rec'],
+  ['/admin/sertifikat', 'Sertifikat', 'Sertifikat dan permit keahlian', 'ser'],
   ['/admin/import', 'Data & Excel', 'Data & Excel', 'xls'],
 ];
 

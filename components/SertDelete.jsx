@@ -14,7 +14,7 @@ export default function SertDelete({ id }) {
     const res = await fetch('/api/admin/sertifikat', { method: 'DELETE', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id }) });
     const data = await res.json().catch(() => ({}));
     setBusy(false);
-    if (res.status === 423) return setErr('Terkunci. Buka dulu lewat menu Tambah sertifikat.');
+    if (res.status === 423) return setErr('Terkunci. Buka kunci di halaman Data & Excel.');
     if (!res.ok) return setErr(data.error || 'Gagal menghapus.');
     router.refresh();
   }
