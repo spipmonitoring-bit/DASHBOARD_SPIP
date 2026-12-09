@@ -39,10 +39,6 @@ export default async function Page({ searchParams }) {
           <h1>Commissioning dan Re-commissioning unit</h1>
           <p className="muted">Masa berlaku dihitung dari tanggal lulus (atau tanggal recom) ditambah 6 bulan per semester; dapat diubah per unit. Unit Scrap dan Mutasi tidak dihitung.</p>
         </div>
-        <div className="row">
-          <Link className="btn primary" href="/admin/recom/impor">Impor dari Excel</Link>
-          <RecomAction areas={data ? data.areas.map((a) => a.area) : []} />
-        </div>
       </div>
 
       {!data && <div className="card empty"><p className="muted">Tabel recom belum siap. Muat ulang halaman ini setelah aplikasi dijalankan ulang, atau jalankan db/migrations/011-recom.sql.</p></div>}
@@ -78,7 +74,7 @@ export default async function Page({ searchParams }) {
                     <td><b>{pct(a.ok + a.soon, Math.max(a.total - a.scrap - a.lain, 0))}</b></td>
                   </tr>
                 ))}
-                {!data.areas.length && <tr><td colSpan={12} className="muted" style={{ padding: 18 }}>Belum ada unit. Klik "Impor dari Excel" atau tambah unit.</td></tr>}
+                {!data.areas.length && <tr><td colSpan={12} className="muted" style={{ padding: 18 }}>Belum ada unit. Impor atau tambah unit lewat menu Data & Excel.</td></tr>}
               </tbody>
             </table>
           </div>

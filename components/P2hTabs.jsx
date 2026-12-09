@@ -14,7 +14,7 @@ export default function P2hTabs() {
   const path = usePathname();
   return (
     <nav className="p2h-tabs noprint" aria-label="Menu P2H">
-      {TABS.map(([href, label]) => (
+      {TABS.filter(([href]) => href !== '/admin/p2h/unit' || path === href).map(([href, label]) => (
         <Link key={href} href={href} className={path === href ? 'on' : ''} aria-current={path === href ? 'page' : undefined}>{label}</Link>
       ))}
       <a href="/p2h" target="_blank" rel="noreferrer" className="p2h-op">Halaman operator ↗</a>

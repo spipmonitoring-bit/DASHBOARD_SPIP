@@ -5,6 +5,7 @@ import DownloadCenter from '@/components/DownloadCenter';
 import { filterOptions } from '@/lib/stats';
 import { jakartaToday } from '@/lib/format';
 import ChecklistImport from '@/components/ChecklistImport';
+import RecomAction from '@/components/RecomAction';
 import { loadTemplates } from '@/lib/checklistStore';
 
 
@@ -12,6 +13,7 @@ export default async function ToolsView() {
   const options = await filterOptions();
   const cls = (await loadTemplates({ withHidden: true })).map((t) => ({ k: t.k, n: t.n }));
   const today = jakartaToday();
+  const recomAreas = await db()`SELECT DISTINCT area FROM recom_unit WHERE area <> '' ORDER BY area`.then((r) => r.map((x) => x.area)).catch(() => []);
   const [c] = await db()`
     SELECT COUNT(*)::int AS total,
            COUNT(*) FILTER (WHERE is_active)::int AS aktif,
@@ -42,10 +44,30 @@ export default async function ToolsView() {
 
       <section className="card">
         <h2>Commissioning dan Re-commissioning unit</h2>
-        <p className="muted">Impor Excel monitoring recommissioning (satu sheet per area). Masa berlaku dihitung otomatis dan unit yang expired atau belum recom terpantau.</p>
+        <p className="muted">Impor Excel monitoring recommissioning (satu sheet per area) atau tambah unit satu per satu. Masa berlaku dihitung otomatis.</p>
         <div className="row">
           <Link className="btn primary" href="/admin/recom/impor">Impor dari Excel</Link>
+          <RecomAction areas={recomAreas} />
           <Link className="btn" href="/admin/recom">Lihat status</Link>
+        </div>
+      </section>
+
+      <section className="card">
+        <h2>Kalibrasi alat ukur</h2>
+        <p className="muted">Kelola daftar alat dan cetak tag peringatan untuk alat yang belum dikalibrasi atau expired.</p>
+        <div className="row">
+          <Link className="btn primary" href="/admin/kalibrasi/alat">Kelola alat</Link>
+          <Link className="btn" href="/admin/kalibrasi/tag">Tag peringatan</Link>
+          <Link className="btn" href="/admin/kalibrasi">Lihat data kalibrasi</Link>
+        </div>
+      </section>
+
+      <section className="card">
+        <h2>P2H operator</h2>
+        <p className="muted">Daftarkan unit P2H dan cetak QR untuk operator.</p>
+        <div className="row">
+          <Link className="btn primary" href="/admin/p2h/unit">Unit dan QR P2H</Link>
+          <Link className="btn" href="/admin/p2h">Lihat hasil P2H</Link>
         </div>
       </section>
 

@@ -172,9 +172,8 @@ export default function SertEditor({ initial = null }) {
     }
   }
 
-  async function openExisting(id) {
-    const w = window.open('', '_blank');
-    try { const url = await fetchSertUrl(id); if (w) w.location.href = url; } catch (e) { if (w) w.close(); alert(e.message); }
+  function openExisting(id) {
+    setViewer({ url: `/api/admin/sertifikat/file?id=${id}&view=1`, page: 1, name: 'File sertifikat', img: false });
   }
 
   async function save() {

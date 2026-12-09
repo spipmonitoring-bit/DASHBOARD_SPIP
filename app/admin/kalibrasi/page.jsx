@@ -1,7 +1,6 @@
 import Link from 'next/link';
 import AutoFilter from '@/components/AutoFilter';
 import KalibrasiAction from '@/components/KalibrasiAction';
-import KalibrasiTabs from '@/components/KalibrasiTabs';
 import { fmtDate } from '@/lib/format';
 import { kalParams, loadKalibrasi } from '@/lib/kalibrasi';
 import { KAL_JENIS, KAL_PILL, layakText, sisaText, umurText } from '@/lib/kalibrasiShared';
@@ -28,7 +27,6 @@ export default async function Page({ searchParams }) {
         <h1>Data kalibrasi alat ukur</h1>
         <p className="muted">Status kalibrasi, masa berlaku, dan sertifikat tiap alat. Alat yang belum dikalibrasi atau expired tidak boleh digunakan dan perlu diberi tag peringatan.</p>
       </div>
-      <KalibrasiTabs />
 
       {!data && <div className="card empty"><p className="muted">Tabel kalibrasi belum siap. Muat ulang halaman ini setelah aplikasi dijalankan ulang, atau jalankan db/migrations/009-kalibrasi.sql.</p></div>}
 
@@ -39,7 +37,6 @@ export default async function Page({ searchParams }) {
               <div>
                 <b>{masalah} alat tidak layak digunakan</b> ({k.belum} belum kalibrasi, {k.exp} expired). Pasang tag peringatan pada alat tersebut.
               </div>
-              <Link className="btn primary" href="/admin/kalibrasi/tag">Cetak tag peringatan ({masalah})</Link>
             </div>
           )}
 

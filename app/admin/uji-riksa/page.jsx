@@ -84,7 +84,6 @@ export default async function Page({ searchParams }) {
         <div className="row">
           <button className="btn primary">Terapkan</button>
           <Link className="btn" href="/admin/uji-riksa">Atur ulang</Link>
-          <Link className="btn" href="/admin/uji-riksa/tambah">+ Tambah data</Link>
         </div>
         </div>
       </form>

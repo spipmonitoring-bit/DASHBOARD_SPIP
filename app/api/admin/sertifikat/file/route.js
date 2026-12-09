@@ -55,15 +55,14 @@ export async function GET(req) {
     if (!m.length) return bad('File tidak ditemukan.', 404);
     return NextResponse.json({ filename: m[0].filename, mime: m[0].mime, size: Number(m[0].size_bytes), chunk: CHUNK }, { headers: { 'Cache-Control': 'no-store' } });
   }
-  // ?view=1: tampilkan file utuh langsung di tab (tanpa blob), untuk file sampai satu potongan (3 MB).
+  // ?view=1: tampilkan file utuh langsung (dipakai pratinjau di dalam aplikasi). File tidak berubah per id, jadi boleh di-cache sebentar.
   if (u.searchParams.get('view')) {
     const v = await db().query('SELECT filename, mime, size_bytes, data FROM sertifikat_file WHERE id = $1', [id]);
     if (!v.length) return bad('File tidak ditemukan.', 404);
-    if (Number(v[0].size_bytes) > CHUNK) return bad('File terlalu besar untuk dibuka langsung.', 413);
     const data = Buffer.from(v[0].data);
     if (!data.length || sniff(data) !== v[0].mime) return bad('Isi file rusak atau tidak lengkap. Upload ulang lewat Edit.', 422);
     const fn = encodeURIComponent(v[0].filename || `sertifikat.${EXT[v[0].mime] || 'pdf'}`);
-    return new NextResponse(data, { headers: { 'Content-Type': v[0].mime, 'Content-Disposition': `inline; filename*=UTF-8''${fn}`, 'Cache-Control': 'private, no-store', 'X-Content-Type-Options': 'nosniff' } });
+    return new NextResponse(data, { headers: { 'Content-Type': v[0].mime, 'Content-Disposition': `inline; filename*=UTF-8''${fn}`, 'Cache-Control': 'private, max-age=3600', 'X-Content-Type-Options': 'nosniff' } });
   }
   const part = Number(u.searchParams.get('part') || 0);
   const rows = await db().query(

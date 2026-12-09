@@ -11,7 +11,7 @@ export default async function SertView({ searchParams }) {
   const f = sertParams({ ...(searchParams || {}), q: (searchParams && searchParams.sq) || '' });
   let data = null;
   try {
-    data = await loadSertifikat({ ...f, all: true });
+    data = await loadSertifikat({ ...f, v: 'all', all: true });
   } catch {
     data = null;
   }
@@ -21,13 +21,9 @@ export default async function SertView({ searchParams }) {
         <p className="muted">Tambah, edit, atau hapus sertifikat dan permit keahlian. Upload PDF atau foto, kolom terisi otomatis dan bisa diedit sebelum disimpan.</p>
         <Link className="btn primary" href="/admin/sertifikat/tambah">+ Tambah / upload sertifikat</Link>
       </div>
-      <div className="row noprint">
-        <Link className={`chip${f.v === 'sert' ? ' on' : ''}`} href={`/admin/import${qs({ tab: 'sertifikat', sq: f.q })}`}>Sertifikat{data ? ` (${data.nSert})` : ''}</Link>
-        <Link className={`chip${f.v === 'permit' ? ' on' : ''}`} href={`/admin/import${qs({ tab: 'sertifikat', v: 'permit', sq: f.q })}`}>Permit keahlian{data ? ` (${data.nPermit})` : ''}</Link>
-      </div>
+      <p className="muted small">Permit keahlian tidak perlu diinput: tampil otomatis di halaman Sertifikat untuk setiap pemegang sertifikat BNSP.</p>
       <form className="card filters" method="get" action="/admin/import?tab=sertifikat">
         <input type="hidden" name="tab" value="sertifikat" />
-        {f.v === 'permit' && <input type="hidden" name="v" value="permit" />}
         <div className="filter-grid">
           <label className="field"><span>Cari</span><input type="search" name="sq" defaultValue={f.q} placeholder="nama, jabatan, no. sertifikat…" /></label>
         </div>

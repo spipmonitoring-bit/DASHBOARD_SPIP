@@ -70,12 +70,14 @@ export default async function Page({ searchParams }) {
                   <option value="old">Riwayat (sudah diperbarui)</option>
                 </select>
               </label>
-              <label className="field"><span>{isP ? 'Jenis permit' : 'Jenis sertifikat'}</span>
+              {!isP && (
+              <label className="field"><span>Jenis sertifikat</span>
                 <select name="j" defaultValue={f.j}>
                   <option value="">(Semua)</option>
-                  {SERT_JENIS.filter((j) => (j.key === 'internal') === isP).map((j) => <option key={j.key} value={j.key}>{j.short}</option>)}
+                  {SERT_JENIS.filter((j) => j.key !== 'internal').map((j) => <option key={j.key} value={j.key}>{j.short}</option>)}
                 </select>
               </label>
+              )}
               <label className="field"><span>Cari</span><input type="search" name="q" defaultValue={f.q} placeholder="nama, jabatan, no. sertifikat…" /></label>
             </div>
             <AutoFilter />
@@ -97,7 +99,7 @@ export default async function Page({ searchParams }) {
                     <td className="no">{i + 1}</td>
                     <td><b>{r.nama}</b></td>
                     <td>{r.jabatan || '–'}</td>
-                    <td>{sertName(r.jenis_key)}</td>
+                    <td>{isP ? 'Permit keahlian' : sertName(r.jenis_key)}</td>
                     <td>{r.bidang || '–'}</td>
                     <td>{r.no_sertifikat || '–'}</td>
                     <td>{r.penerbit || '–'}</td>
@@ -109,7 +111,7 @@ export default async function Page({ searchParams }) {
                   </tr>
                 ))}
                 {!data.rows.length && (
-                  <tr><td colSpan={12} className="muted" style={{ padding: 18 }}>{k.total ? 'Tidak ada sertifikat pada filter ini.' : 'Belum ada data. Tambahkan lewat menu Data & Excel, tab Sertifikat.'}</td></tr>
+                  <tr><td colSpan={12} className="muted" style={{ padding: 18 }}>{k.total ? 'Tidak ada sertifikat pada filter ini.' : (isP ? 'Belum ada pemegang sertifikat BNSP. Permit tampil otomatis begitu sertifikat BNSP ditambahkan.' : 'Belum ada data. Tambahkan lewat menu Data & Excel, tab Sertifikat.')}</td></tr>
                 )}
               </tbody>
             </table>
