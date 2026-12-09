@@ -18,6 +18,7 @@ const ICON = {
   pga: I(<><circle cx="9" cy="8" r="3.5" /><path d="M2.5 20c.6-3.6 3.2-5.5 6.5-5.5s5.9 1.9 6.5 5.5" /><path d="M17 11l1.8 1.8L22 9.5" /></>),
   chk: I(<><rect x="4" y="3" width="16" height="18" rx="2" /><path d="M8 9l2 2 3-3M8 16h8" /></>),
   uji: I(<><path d="M12 3l8 3v6c0 4.5-3.4 8-8 9-4.6-1-8-4.5-8-9V6l8-3z" /><path d="M8.5 12l2.5 2.5 4.5-5" /></>),
+  ser: I(<><rect x="4" y="3" width="16" height="13" rx="2" /><path d="M8 8h8M8 11h5M9 16l-1 5 4-2 4 2-1-5" /></>),
   kal: I(<><circle cx="12" cy="13" r="8" /><path d="M12 13l3.5-3.5M12 5V3M9 3h6" /></>),
   p2h: I(<><rect x="3" y="9" width="18" height="8" rx="2" /><circle cx="7.5" cy="17.5" r="1.5" /><circle cx="16.5" cy="17.5" r="1.5" /><path d="M7 9V5h6l2 4M11 5v4" /></>),
   xls: I(<><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9l-6-6z" /><path d="M14 3v6h6M9 14l4 4M13 14l-4 4" /></>),
@@ -35,6 +36,7 @@ const ITEMS = [
   ['/admin/uji-riksa', 'Uji Riksa', 'Uji riksa peralatan', 'uji'],
   ['/admin/p2h', 'P2H', 'P2H operator (pemeriksaan harian)', 'p2h'],
   ['/admin/kalibrasi', 'Kalibrasi', 'Data kalibrasi alat ukur', 'kal'],
+  ['/admin/sertifikat', 'Sertifikat', 'Sertifikat keahlian personel', 'ser'],
   ['/admin/import', 'Data & Excel', 'Data & Excel', 'xls'],
 ];
 

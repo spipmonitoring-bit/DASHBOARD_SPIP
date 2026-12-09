@@ -121,7 +121,7 @@ export default function P2hForm({ unit, tpl, today, yesterday, todayLog }) {
       <header className="ck-hero">
         <div className="ck-wrap">
           <Logos size="sm" />
-          <p className="ck-eyebrow">SPIP Monitor · P2H operator</p>
+          <p className="ck-eyebrow">Monitoring SPIP &amp; Legal Compliance · P2H operator</p>
           <p className="ck-kode"><span>Kode unit</span><b>{unit.kode}</b></p>
           <h1 className="ck-title">{tpl.name}</h1>
           <p className="ck-loc"><IcPin /> {unit.lokasi || 'Lokasi belum diisi'}</p>

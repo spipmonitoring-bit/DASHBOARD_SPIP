@@ -55,6 +55,8 @@ export default function DownloadCenter({ options, year, today }) {
         <a className="btn" href="/api/admin/export?type=checklists">Daftar checklist</a>
         <a className="btn" href="/api/admin/export?type=ujiriksa">Uji riksa</a>
         <a className="btn" href="/api/admin/export?type=ujiriksa-template">Template uji riksa</a>
+        <a className="btn" href="/api/admin/export?type=checklist-template">Template impor checklist</a>
+        <a className="btn" href="/api/admin/export?type=sertifikat">Sertifikat keahlian</a>
       </div>
     </section>
   );
