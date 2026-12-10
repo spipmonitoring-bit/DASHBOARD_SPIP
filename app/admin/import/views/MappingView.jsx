@@ -60,6 +60,7 @@ export default async function MappingView({ searchParams }) {
   if (plan === '0') conds.push('NOT a.is_plan');
   params.push(jakartaToday());
   const win = winSql(`$${params.length}`);
+  conds.push(`${win} IS NOT NULL`);
   if (insp === 'belum') conds.push(`(a.last_inspection IS NULL OR a.last_inspection < ${win})`);
   if (insp === 'sudah') conds.push(`a.last_inspection >= ${win}`);
   if (insp === 'pernah') conds.push('a.last_inspection IS NOT NULL');
