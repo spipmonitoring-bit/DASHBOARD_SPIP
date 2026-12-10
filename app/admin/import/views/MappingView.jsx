@@ -5,7 +5,7 @@ import KatBadge from '@/components/KatBadge';
 import CopyButton from '@/components/CopyButton';
 import { db } from '@/lib/db';
 import { filterOptions } from '@/lib/stats';
-import { fmtDate, jakartaToday, monthStart } from '@/lib/format';
+import { fmtDate, jakartaToday, periodWindow } from '@/lib/format';
 import { baseUrl } from '@/lib/url';
 import { qs } from '@/lib/qs';
 
@@ -13,20 +13,27 @@ import { qs } from '@/lib/qs';
 const PAGE = 50;
 const one = (v) => (Array.isArray(v) ? v[0] : v) || '';
 
-// Status mengikuti bulan berjalan: inspeksi bulan lalu tidak dihitung, jadi unit kembali "Belum" tiap awal bulan.
-function Status({ r, ms }) {
+// Status mengikuti periode tiap aset: Monthly = bulan ini, Every 3 Months = triwulan (Jan-Mar, Apr-Jun, ...), Every 6 Months = semester, Yearly = tahun.
+// Inspeksi di mana pun dalam jendela periode berjalan membuat status "Sudah"; pindah ke jendela berikutnya status kembali "Belum".
+function Status({ r }) {
   const open = r.has_finding && !r.followed_up;
-  if (!r.last_inspection || r.last_inspection < ms) {
+  const lbl = <span className="muted small">{periodWindow(r.periode).label}</span>;
+  if (!r.last_inspection || r.last_inspection < r.win_start) {
     return (
       <span className="stack-sm">
         <span className="pill bad">Belum</span>
+        {lbl}
         {r.last_inspection && open ? <span className="pill warn" title="Temuan inspeksi sebelumnya belum ditindaklanjuti">Temuan terbuka</span> : null}
       </span>
     );
   }
-  if (open) return <span className="pill warn">Temuan</span>;
-  return <span className="pill ok">Sudah</span>;
+  if (open) return <span className="stack-sm"><span className="pill warn">Temuan</span>{lbl}</span>;
+  return <span className="stack-sm"><span className="pill ok">Sudah</span>{lbl}</span>;
 }
+
+// Awal jendela periode (SQL) untuk kolom a.periode, terhadap tanggal $t.
+const NMON = String.raw`LEAST(12, GREATEST(1, COALESCE(NULLIF(substring(lower(a.periode) from '(\d+)\s*(?:month|bulan)'), '')::int, CASE WHEN lower(a.periode) ~ '(year|tahun|annual)' THEN 12 WHEN lower(a.periode) ~ '(semester|half)' THEN 6 WHEN lower(a.periode) ~ '(quarter|triwulan|kuartal)' THEN 3 ELSE 1 END)))`;
+const winSql = (t) => `(CASE WHEN lower(a.periode) ~ '(week|minggu)' THEN date_trunc('week', ${t}::date)::date ELSE make_date(extract(year from ${t}::date)::int, ((extract(month from ${t}::date)::int - 1) / ${NMON}) * ${NMON} + 1, 1) END)`;
 
 export default async function MappingView({ searchParams }) {
   const sp = searchParams || {};
@@ -51,9 +58,10 @@ export default async function MappingView({ searchParams }) {
   if (act === '0') conds.push('NOT a.is_active');
   if (plan === '1') conds.push('a.is_plan');
   if (plan === '0') conds.push('NOT a.is_plan');
-  const ms = monthStart(jakartaToday());
-  if (insp === 'belum') add('(a.last_inspection IS NULL OR a.last_inspection < ?::date)', ms);
-  if (insp === 'sudah') add('a.last_inspection >= ?::date', ms);
+  params.push(jakartaToday());
+  const win = winSql(`$${params.length}`);
+  if (insp === 'belum') conds.push(`(a.last_inspection IS NULL OR a.last_inspection < ${win})`);
+  if (insp === 'sudah') conds.push(`a.last_inspection >= ${win}`);
   if (insp === 'pernah') conds.push('a.last_inspection IS NOT NULL');
   if (insp === 'never') conds.push('a.last_inspection IS NULL');
   if (insp === 'temuan') conds.push('(a.has_finding AND NOT a.followed_up)');
@@ -72,7 +80,7 @@ export default async function MappingView({ searchParams }) {
     sql.query(
       `SELECT a.slug, a.distrik, a.dept, a.kategori, a.jenis, a.detail_jenis, a.lokasi, a.kode_aset, a.periode,
               a.start_date::text AS start_date, a.end_date::text AS end_date, a.is_active, a.is_plan,
-              a.last_inspection::text AS last_inspection, a.has_finding, a.followed_up
+              a.last_inspection::text AS last_inspection, a.has_finding, a.followed_up, ${win}::text AS win_start
          FROM assets a ${where}
         ORDER BY a.kategori, a.jenis, a.detail_jenis, a.lokasi
         LIMIT ${PAGE} OFFSET ${(page - 1) * PAGE}`,
@@ -90,7 +98,7 @@ export default async function MappingView({ searchParams }) {
         <div className="row spread">
           <h1>Mapping Detail Jenis &amp; Lokasi</h1>
         </div>
-        <p className="muted">{total.toLocaleString('id-ID')} aset. Status dihitung per bulan berjalan: unit yang belum diinspeksi bulan ini berstatus Belum.</p>
+        <p className="muted">{total.toLocaleString('id-ID')} aset. Status dihitung per periode tiap unit: Monthly per bulan, Every 3 Months per triwulan (Jan–Mar, Apr–Jun, Jul–Sep, Okt–Des), Every 6 Months per semester, Yearly per tahun. Sudah diinspeksi di dalam periode berjalan = Sudah.</p>
       </div>
 
       <EditBar options={options} />
@@ -121,8 +129,8 @@ export default async function MappingView({ searchParams }) {
           <span>Inspeksi</span>
           <select name="insp" defaultValue={insp}>
             <option value="">Semua</option>
-            <option value="belum">Belum bulan ini</option>
-            <option value="sudah">Sudah bulan ini</option>
+            <option value="belum">Belum pada periodenya</option>
+            <option value="sudah">Sudah pada periodenya</option>
             <option value="pernah">Pernah diinspeksi</option>
             <option value="never">Belum pernah sama sekali</option>
             <option value="temuan">Temuan belum follow up</option>
@@ -143,7 +151,7 @@ export default async function MappingView({ searchParams }) {
               <th className="l">Lokasi</th>
               <th className="l">Periode</th>
               <th>Inspeksi terakhir</th>
-              <th>Status bulan ini</th>
+              <th>Status periode</th>
               <th>Link checklist</th>
               {canEdit && <th>Edit</th>}
             </tr>
@@ -160,7 +168,7 @@ export default async function MappingView({ searchParams }) {
                 <td className="l">{r.lokasi}</td>
                 <td className="l">{r.periode}</td>
                 <td>{fmtDate(r.last_inspection)}</td>
-                <td><Status r={r} ms={ms} /></td>
+                <td><Status r={r} /></td>
                 <td className="nowrap">
                   <Link className="btn sm primary" href={`/i/${r.slug}`} target="_blank">Isi checklist</Link>{' '}
                   <CopyButton text={`${base}/i/${r.slug}`} label="Salin" />{' '}

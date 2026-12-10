@@ -6,6 +6,7 @@ import { filterOptions } from '@/lib/stats';
 import { jakartaToday } from '@/lib/format';
 import ChecklistImport from '@/components/ChecklistImport';
 import RecomAction from '@/components/RecomAction';
+import KalibrasiSertImport from '@/components/KalibrasiSertImport';
 import { loadTemplates } from '@/lib/checklistStore';
 
 
@@ -14,6 +15,7 @@ export default async function ToolsView() {
   const cls = (await loadTemplates({ withHidden: true })).map((t) => ({ k: t.k, n: t.n }));
   const today = jakartaToday();
   const recomAreas = await db()`SELECT DISTINCT area FROM recom_unit WHERE area <> '' ORDER BY area`.then((r) => r.map((x) => x.area)).catch(() => []);
+  const kalAlat = await db()`SELECT id, kode, jenis_key, merk, no_seri FROM kalibrasi_alat WHERE is_active ORDER BY kode`.then((r) => r.map((x) => ({ id: Number(x.id), kode: x.kode, jenis_key: x.jenis_key, merk: x.merk, no_seri: x.no_seri }))).catch(() => []);
   const [c] = await db()`
     SELECT COUNT(*)::int AS total,
            COUNT(*) FILTER (WHERE is_active)::int AS aktif,
@@ -60,6 +62,9 @@ export default async function ToolsView() {
           <Link className="btn" href="/admin/kalibrasi/tag">Tag peringatan</Link>
           <Link className="btn" href="/admin/kalibrasi">Lihat data kalibrasi</Link>
         </div>
+        <h3 style={{ marginTop: 14 }}>Update dari sertifikat kalibrasi</h3>
+        <p className="muted small">Upload sertifikat (PDF atau foto, maks 4 MB). Tanggal kalibrasi dan tanggal kadaluarsa dibaca otomatis, lalu dicocokkan ke alat lewat kode di nama file atau nomor seri. Alat yang belum terdaftar dibuat otomatis.</p>
+        <KalibrasiSertImport alat={kalAlat} />
       </section>
 
       <section className="card">

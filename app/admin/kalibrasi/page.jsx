@@ -23,11 +23,6 @@ export default async function Page({ searchParams }) {
 
   return (
     <>
-      <div className="page-h">
-        <h1>Data kalibrasi alat ukur</h1>
-        <p className="muted">Status kalibrasi, masa berlaku, dan sertifikat tiap alat. Alat yang belum dikalibrasi atau expired tidak boleh digunakan dan perlu diberi tag peringatan.</p>
-      </div>
-
       {!data && <div className="card empty"><p className="muted">Tabel kalibrasi belum siap. Muat ulang halaman ini setelah aplikasi dijalankan ulang, atau jalankan db/migrations/009-kalibrasi.sql.</p></div>}
 
       {data && (
@@ -40,6 +35,12 @@ export default async function Page({ searchParams }) {
             </div>
           )}
 
+          {k.soon > 0 && (
+            <div className="card kal-warn noprint" role="alert" style={{ borderLeftColor: '#f59e0b', background: '#fff8e6' }}>
+              <div><b>{k.soon} alat segera habis masa kalibrasinya</b> (sisa 30 hari atau kurang). Jadwalkan kalibrasi ulang sebelum masa berlaku berakhir.</div>
+            </div>
+          )}
+
           <section className="kpis kpis5">
             <div className="tile" style={{ '--tc': 'var(--c-tem)' }}><div className="tile-l">Total alat</div><div className="tile-v">{k.total}</div><div className="tile-s">{k.pct}% layak digunakan</div></div>
             <div className="tile" style={{ '--tc': '#0d9488' }}><div className="tile-l">Berlaku</div><div className="tile-v">{k.ok}</div><div className="tile-s">sisa lebih dari 30 hari</div></div>
@@ -47,18 +48,6 @@ export default async function Page({ searchParams }) {
             <div className="tile" style={{ '--tc': '#c62828' }}><div className="tile-l">Expired</div><div className="tile-v">{k.exp}</div><div className="tile-s">dilarang digunakan</div></div>
             <div className="tile" style={{ '--tc': '#7f1d1d' }}><div className="tile-l">Belum kalibrasi</div><div className="tile-v">{k.belum}</div><div className="tile-s">dilarang digunakan</div></div>
           </section>
-
-          <h2 className="sec">Interval kalibrasi</h2>
-          <div className="tscroll">
-            <table className="gt-fit">
-              <thead><tr><th className="l">Alat</th><th>Interval</th><th className="l">Keterangan</th></tr></thead>
-              <tbody>
-                {KAL_JENIS.map((j) => (
-                  <tr key={j.key}><td className="l">{j.name}</td><td>{j.bulan} bulan</td><td className="l">{j.ket || '–'}</td></tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
 
           <form className="card filters" method="get" action="/admin/kalibrasi">
             <div className="filter-grid">
@@ -90,7 +79,7 @@ export default async function Page({ searchParams }) {
               <table className="gt-fit">
                 <thead>
                   <tr>
-                    <th className="no">No</th><th className="l">Kode</th><th className="l">Jenis alat</th><th>Interval</th><th className="l">Merk / No. seri</th><th className="l">Lokasi</th>
+                    <th className="no">No</th><th className="l">Kode</th><th className="l">Jenis alat</th><th className="l">Merk / No. seri</th><th className="l">Lokasi</th>
                     <th className="l">Tgl kalibrasi</th><th className="l">Berlaku sampai</th><th className="l">Sisa / lewat</th><th className="l">Umur</th>
                     <th>Status kelayakan</th><th className="l">Sertifikat</th><th>Aksi</th>
                   </tr>
@@ -101,7 +90,6 @@ export default async function Page({ searchParams }) {
                       <td className="no">{i + 1}</td>
                       <td className="l nowrap"><b>{r.kode}</b></td>
                       <td className="l">{r.jenis}</td>
-                      <td className="nowrap">{r.bulan} bln</td>
                       <td className="l">{r.merk || '–'}<br /><span className="muted small">{r.no_seri || '–'}</span></td>
                       <td className="l">{r.lokasi || '–'}</td>
                       <td className="l nowrap">{r.tgl ? fmtDate(r.tgl) : '–'}</td>

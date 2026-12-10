@@ -34,10 +34,7 @@ export default async function Page({ searchParams }) {
 
   return (
     <>
-      <div className="row noprint" role="tablist" aria-label="Kelompok">
-        <Link className={`chip${f.v === 'sert' ? ' on' : ''}`} href={`/admin/sertifikat${qs({ st: f.st, q: f.q })}`}>Sertifikat{data ? ` (${data.nSert})` : ''}</Link>
-        <Link className={`chip${f.v === 'sio' ? ' on' : ''}`} href={`/admin/sertifikat${qs({ v: 'sio', st: f.st, q: f.q })}`}>SIO{data ? ` (${data.nSio})` : ''}</Link>
-      </div>
+      {isP && <div className="row noprint"><Link className="btn sm" href="/admin/sertifikat">← Kembali ke daftar sertifikat</Link></div>}
 
       {!data && <div className="card empty"><p className="muted">Tabel sertifikat belum siap. Muat ulang halaman ini setelah aplikasi dijalankan ulang, atau jalankan db/migrations/010-sertifikat.sql.</p></div>}
 
@@ -92,14 +89,14 @@ export default async function Page({ searchParams }) {
 
           <div className="row spread">
             <h2 className="sec">{isP ? 'Daftar SIO' : 'Daftar sertifikat'} ({data.rows.length})</h2>
-            {isP && data.rows.length > 0 && <KartuModal cls="btn primary noprint" label="Cetak semua kartu SIO aktif" />}
+            {data.nSio > 0 && <KartuModal cls="btn primary noprint" label={`Cetak semua kartu SIO aktif (${data.nSio})`} />}
           </div>
           <div className="tscroll uji-list">
             <table>
               <thead>
                 <tr>
                   <th className="no">No</th><th>Nama</th><th>Jabatan</th><th>{isP ? 'Jenis SIO' : 'Jenis sertifikat'}</th><th>Bidang / kualifikasi</th><th>No. sertifikat</th><th>Penerbit</th>
-                  <th>Tanggal terbit</th><th>Berlaku sampai</th><th>Sisa</th>{isP && <th>Sertifikat</th>}<th>Status</th><th>File</th>{isP && <th className="noprint">Cetak</th>}
+                  <th>Tanggal terbit</th><th>Berlaku sampai</th><th>Sisa</th>{isP && <th>Sertifikat</th>}<th>Status</th>{!isP && <th>SIO</th>}<th>File</th>{isP && <th className="noprint">Cetak</th>}
                 </tr>
               </thead>
               <tbody>
@@ -117,6 +114,17 @@ export default async function Page({ searchParams }) {
                     <td>{r.st.key === 'old' ? '–' : sisaText(r.st.days)}</td>
                     {isP && <td>{r.ada_sert ? <span className="pill st-ok">Ada</span> : <span className="pill st-exp">Belum ada</span>}</td>}
                     <td><span className={`pill st-${r.st.key === 'old' ? 'ok' : r.st.key}`}>{r.st.label}</span></td>
+                    {!isP && (
+                      <td>
+                        {r.sio && r.sio.length ? r.sio.map((o) => (
+                          <div key={o.id} className="nowrap">
+                            <span className={`pill st-${o.st.key}`}>{(SERT_BY_KEY[o.jenis_key] || {}).short || o.jenis_key}</span>{' '}
+                            <span className="muted small">s.d. {fmtDate(o.berlaku_sampai)}</span>{' '}
+                            <KartuModal id={o.id} label="Cetak" />
+                          </div>
+                        )) : <span className="muted">–</span>}
+                      </td>
+                    )}
                     <td>{r.file_id ? <SertFileLink id={r.file_id} page={r.file_page || 1} /> : '–'}</td>
                     {isP && <td className="noprint">{r.latest ? <KartuModal id={r.id} /> : '–'}</td>}
                   </tr>

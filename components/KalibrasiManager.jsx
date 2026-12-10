@@ -81,7 +81,7 @@ export default function KalibrasiManager({ jenis, alat }) {
           </div>
         ) : (
           <label className="field">
-            <span>Satu baris per alat: KODE; jenis; merk; no seri; lokasi (jenis: tyre inflator gauge, torque kritis, torque rutin, torque normal, master torque analyzer)</span>
+            <span>Satu baris per alat: KODE; jenis; merk; no seri; lokasi (jenis: tyre inflator gauge, torque kritis, torque rutin, torque normal, master kalibrasi)</span>
             <textarea rows={6} value={bulk} onChange={(e) => setBulk(e.target.value)} placeholder={'TW-001; torque kritis; Tohnichi; 12345; Workshop Hauling\nTI-002; tyre inflator gauge; ; ; Pit Stop'} />
           </label>
         )}

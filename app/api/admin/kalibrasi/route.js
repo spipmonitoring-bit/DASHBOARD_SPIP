@@ -91,6 +91,61 @@ export async function POST(req) {
     return NextResponse.json({ ok: true });
   }
 
+  // Impor dari pembacaan sertifikat: tiap baris = satu kalibrasi, alat yang belum ada dibuat otomatis.
+  if (b.act === 'impor') {
+    const list = Array.isArray(b.rows) ? b.rows.slice(0, 60) : [];
+    if (!list.length) return bad('Tidak ada data.');
+    const today = jakartaToday();
+    const clean = [];
+    for (let i = 0; i < list.length; i++) {
+      const r = list[i] || {};
+      const n = `Baris ${i + 1}`;
+      const tgl = String(r.tgl || ''); const berlaku = String(r.berlaku || '');
+      const kode = cleanText(r.kode, 40);
+      const alatId = Number(r.alat_id) || 0;
+      if (!alatId && kode.length < 2) return bad(`${n}: pilih alat atau isi kode alat.`);
+      if (!alatId && !KAL_BY_KEY[String(r.jenis || '')]) return bad(`${n}: pilih jenis alat.`);
+      if (!isDate(tgl) || tgl > today) return bad(`${n}: tanggal kalibrasi wajib diisi dan tidak boleh melewati hari ini.`);
+      if (!isDate(berlaku) || berlaku <= tgl) return bad(`${n}: tanggal berlaku sampai wajib diisi dan harus setelah tanggal kalibrasi.`);
+      const lembaga = cleanText(r.lembaga, 120); const noSert = cleanText(r.no_sertifikat, 80);
+      if (lembaga.length < 2) return bad(`${n}: isi lembaga kalibrasi.`);
+      if (noSert.length < 2) return bad(`${n}: isi nomor sertifikat.`);
+      const fileId = Number.isInteger(Number(r.file_id)) && Number(r.file_id) > 0 ? Number(r.file_id) : null;
+      clean.push({ alatId, kode, jenis: String(r.jenis || ''), merk: cleanText(r.merk, 80), seri: cleanText(r.no_seri, 60), lokasi: cleanText(r.lokasi, 80), tgl, berlaku, lembaga, noSert, catatan: cleanText(r.catatan, 300), fileId });
+    }
+    let saved = 0; let created = 0; let skipped = 0;
+    const made = {};
+    for (const r of clean) {
+      let id = r.alatId;
+      if (id) {
+        const a = await sql`SELECT id FROM kalibrasi_alat WHERE id = ${id}`;
+        if (!a.length) return bad(`Alat ${r.kode || id} tidak ditemukan.`, 404);
+      } else {
+        const key = r.kode.toLowerCase();
+        if (made[key]) id = made[key];
+        else {
+          const ex = await sql`SELECT id FROM kalibrasi_alat WHERE is_active AND lower(kode) = ${key}`;
+          if (ex.length) id = Number(ex[0].id);
+          else {
+            const ins = await sql`INSERT INTO kalibrasi_alat (kode, jenis_key, merk, no_seri, lokasi, keterangan) VALUES (${r.kode}, ${r.jenis}, ${r.merk}, ${r.seri}, ${r.lokasi}, '') RETURNING id`;
+            id = Number(ins[0].id); created += 1;
+          }
+          made[key] = id;
+        }
+      }
+      if (r.fileId) {
+        const f = await sql`SELECT 1 FROM kalibrasi_file WHERE id = ${r.fileId}`;
+        if (!f.length) r.fileId = null;
+      }
+      const dup = await sql`SELECT 1 FROM kalibrasi_log WHERE alat_id = ${id} AND tgl_kalibrasi = ${r.tgl}::date AND berlaku_sampai = ${r.berlaku}::date`;
+      if (dup.length) { skipped += 1; continue; }
+      await sql`INSERT INTO kalibrasi_log (alat_id, tgl_kalibrasi, berlaku_sampai, lembaga, no_sertifikat, catatan, file_id)
+                VALUES (${id}, ${r.tgl}::date, ${r.berlaku}::date, ${r.lembaga}, ${r.noSert}, ${r.catatan}, ${r.fileId})`;
+      saved += 1;
+    }
+    return NextResponse.json({ ok: true, saved, created, skipped });
+  }
+
   if (b.act === 'hapus_log') {
     const id = Number(b.id);
     if (!id) return bad('Riwayat tidak dikenal.');

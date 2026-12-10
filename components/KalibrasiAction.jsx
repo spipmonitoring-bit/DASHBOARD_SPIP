@@ -2,6 +2,7 @@
 
 import { useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
+import { readKalFile } from '@/lib/kalClient';
 import { addMonths, kalStatus, KAL_PILL, sisaText } from '@/lib/kalibrasiShared';
 
 const fd = (s) => (s ? `${s.slice(8, 10)}/${s.slice(5, 7)}/${s.slice(0, 4)}` : '–');
@@ -25,6 +26,7 @@ export default function KalibrasiAction({ a }) {
   const [err, setErr] = useState('');
   const [ask, setAsk] = useState(false);
   const [pw, setPw] = useState('');
+  const [reading, setReading] = useState('');
 
   async function show() {
     setOpen(true);
@@ -50,6 +52,22 @@ export default function KalibrasiAction({ a }) {
     if (f.size > MAX) { setErr('File terlalu besar. Maksimal 4 MB.'); e.target.value = ''; return setFile(null); }
     setErr('');
     setFile(f);
+    baca(f);
+  }
+
+  // Baca tanggal kalibrasi, kadaluarsa, lembaga, dan nomor sertifikat dari file yang dipilih.
+  async function baca(f) {
+    setReading('Membaca sertifikat…');
+    try {
+      const { parsed: p } = await readKalFile(f, (t) => setReading(t));
+      if (p.tgl) { setTgl(p.tgl); }
+      if (p.berlaku) { setBerlaku(p.berlaku); setTouched(true); } else if (p.tgl && a.bulan) { setBerlaku(addMonths(p.tgl, a.bulan)); setTouched(false); }
+      if (p.lembaga) setLembaga(p.lembaga);
+      if (p.no_sertifikat) setNoSert(p.no_sertifikat);
+      setReading(p.tgl || p.berlaku ? `Terbaca otomatis: kalibrasi ${p.tgl ? fd(p.tgl) : '–'}, berlaku sampai ${p.berlaku ? fd(p.berlaku) : `(dihitung ${a.bulan} bulan)`}. Periksa ulang sebelum menyimpan.` : 'Tanggal pada sertifikat tidak terbaca, isi manual.');
+    } catch {
+      setReading('Sertifikat tidak bisa dibaca otomatis, isi manual.');
+    }
   }
 
   async function unlock() {
@@ -118,8 +136,6 @@ export default function KalibrasiAction({ a }) {
               <button type="button" className="btn sm" onClick={() => setOpen(false)}>Tutup</button>
             </div>
             <div className="fa-body">
-              <p className="fa-poin"><b>Interval kalibrasi:</b> {a.bulan} bulan{a.ket ? ` (${a.ket})` : ''}</p>
-
               <h4>Riwayat kalibrasi</h4>
               {logs === null ? <p className="muted small">Memuat…</p> : logs.length ? (
                 <ol className="fa-log">
@@ -144,10 +160,11 @@ export default function KalibrasiAction({ a }) {
                   <label className="field"><span>Tanggal kalibrasi</span><input type="date" value={tgl} max={today} onChange={(e) => onTgl(e.target.value)} /></label>
                   <label className="field"><span>Berlaku sampai</span><input type="date" value={berlaku} onChange={(e) => { setBerlaku(e.target.value); setTouched(true); }} /></label>
                 </div>
-                <p className="muted small">Otomatis {a.bulan} bulan dari tanggal kalibrasi. Ubah bila sertifikat menyebut tanggal lain.</p>
+                <p className="muted small">Berlaku sampai mengikuti tanggal pada sertifikat; bila tidak tertulis, dihitung otomatis dari tanggal kalibrasi.</p>
                 <label className="field"><span>Lembaga / laboratorium kalibrasi</span><input value={lembaga} onChange={(e) => setLembaga(e.target.value)} maxLength={120} placeholder="mis. nama laboratorium kalibrasi" /></label>
                 <label className="field"><span>Nomor sertifikat</span><input value={noSert} onChange={(e) => setNoSert(e.target.value)} maxLength={80} /></label>
-                <label className="field"><span>Sertifikat kalibrasi (PDF, JPG atau PNG, maks 4 MB)</span><input type="file" accept="application/pdf,image/jpeg,image/png,.pdf,.jpg,.jpeg,.png" onChange={onFile} /></label>
+                <label className="field"><span>Sertifikat kalibrasi (PDF, JPG atau PNG, maks 4 MB): tanggal dan kadaluarsa dibaca otomatis</span><input type="file" accept="application/pdf,image/jpeg,image/png,.pdf,.jpg,.jpeg,.png" onChange={onFile} /></label>
+                {reading && <p className="muted small">{reading}</p>}
                 <label className="field"><span>Catatan (opsional)</span><input value={catatan} onChange={(e) => setCatatan(e.target.value)} maxLength={300} /></label>
                 {ask && (
                   <div className="fa-ask">

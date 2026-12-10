@@ -194,3 +194,9 @@ Logo KPP Mining, CISS, dan ASTO ada di `public/logos` (kpp.png, ciss.png, asto.p
 ## v6.8.7
 - Cetak kartu SIO kini terbuka sebagai jendela di halaman yang sama (tanpa pindah halaman/tab baru).
 - Data & Excel > Sertifikat: tombol "Ambil foto otomatis dari file" untuk sertifikat/SIO lama (PATCH /api/admin/sertifikat).
+
+## v6.8.8
+- Mapping: status mengikuti periode tiap unit (Monthly = bulan, Every 3 Months = Jan-Mar / Apr-Jun / Jul-Sep / Okt-Des, Every 6 Months = semester, Yearly = tahun, Weekly = minggu). Inspeksi di mana pun dalam jendela periode = Sudah.
+- Sertifikat: tab SIO dihapus, SIO menjadi kolom di tabel sertifikat (dengan tombol Cetak per SIO) dan tombol "Cetak semua kartu SIO aktif".
+- Kalibrasi: judul halaman dan tabel Interval dihapus; "Master torque analyzer" menjadi "Master kalibrasi"; peringatan "segera habis" (sisa 30 hari).
+- Kalibrasi: upload sertifikat (PDF teks / scan OCR / foto) di Data & Excel membaca tanggal kalibrasi, tanggal kadaluarsa, lembaga, no. sertifikat, lalu mencocokkan ke alat (kode di nama file atau no. seri) atau membuat alat baru. Modal "Kalibrasi" per alat juga mengisi otomatis dari file.
