@@ -190,3 +190,7 @@ Logo KPP Mining, CISS, dan ASTO ada di `public/logos` (kpp.png, ciss.png, asto.p
 
 ## v6.8.6
 - Pas foto pemegang diambil otomatis dari file sertifikat/kartu (gambar atau PDF) saat upload di halaman Data & Excel > Sertifikat/SIO, lalu dicetak pada kartu SIO. Kolom `foto_id` dibuat otomatis saat server start.
+
+## v6.8.7
+- Cetak kartu SIO kini terbuka sebagai jendela di halaman yang sama (tanpa pindah halaman/tab baru).
+- Data & Excel > Sertifikat: tombol "Ambil foto otomatis dari file" untuk sertifikat/SIO lama (PATCH /api/admin/sertifikat).

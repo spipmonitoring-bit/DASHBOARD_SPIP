@@ -18,6 +18,7 @@ const NAMA_PERUSAHAAN = process.env.COMPANY_NAME || 'PT KPP Mining';
 // Kartu SIO internal perusahaan (ukuran kartu ID 85,6 x 54 mm, 8 kartu per lembar A4). Bukan pengganti SIO resmi Kemnaker.
 export default async function Page({ searchParams }) {
   const sp = searchParams || {};
+  const embed = one(sp.embed) === '1';
   const ids = one(sp.id).split(',').map((x) => parseInt(x, 10)).filter((n) => Number.isInteger(n) && n > 0);
   let data = null;
   try {
@@ -39,6 +40,7 @@ export default async function Page({ searchParams }) {
 
   return (
     <>
+      {embed && <style>{`header.topbar, .uji-ticker, .navprog, .noprint, .noprint * { display: none !important; } .wrap.page { padding: 8px !important; }`}</style>}
       <style>{`
         @media print { @page { size: A4 portrait; margin: 8mm; } .page, main { padding: 0 !important; max-width: none !important; } }
         .sio-sheet { display: grid; grid-template-columns: repeat(2, 85.6mm); gap: 4mm; justify-content: center; margin: 0 auto 6mm; break-after: page; }

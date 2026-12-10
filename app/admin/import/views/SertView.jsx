@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import SertDelete from '@/components/SertDelete';
 import SertFileLink from '@/components/SertFileLink';
+import FotoAmbil from '@/components/FotoAmbil';
 import { fmtDate } from '@/lib/format';
 import { loadSertifikat, sertParams } from '@/lib/sertifikat';
 import { sertName } from '@/lib/sertShared';
@@ -15,8 +16,24 @@ export default async function SertView({ searchParams }) {
   } catch {
     data = null;
   }
+  // Orang yang belum punya pas foto tetapi punya file tersimpan (untuk pengambilan otomatis).
+  let tanpaFoto = [];
+  try {
+    const semua = (await loadSertifikat({ v: 'all', all: true })).rows;
+    const by = new Map();
+    semua.forEach((r) => {
+      if (r.foto_id) return;
+      const o = by.get(r.person_key) || { nama: r.nama, rowId: r.id, files: [] };
+      if (r.file_id && !o.files.includes(r.file_id)) o.files.push(r.file_id);
+      by.set(r.person_key, o);
+    });
+    tanpaFoto = [...by.values()].filter((o) => o.files.length).slice(0, 200);
+  } catch {
+    tanpaFoto = [];
+  }
   return (
     <>
+      <FotoAmbil people={tanpaFoto} />
       <div className="row spread">
         <p className="muted">Tambah, edit, atau hapus sertifikat dan SIO. Upload PDF atau foto, kolom terisi otomatis dan bisa diedit sebelum disimpan.</p>
         <Link className="btn primary" href="/admin/sertifikat/tambah">+ Tambah / upload sertifikat</Link>

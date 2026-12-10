@@ -82,6 +82,19 @@ export async function PUT(req) {
   return NextResponse.json({ ok: true });
 }
 
+export async function PATCH(req) {
+  if (!(await isUnlockedReq(req))) return bad('Terkunci. Buka kunci terlebih dahulu.', 423);
+  const body = await req.json().catch(() => null);
+  const id = Number(body && body.id);
+  const foto = Number(body && body.foto_id);
+  if (!Number.isInteger(id) || id <= 0 || !Number.isInteger(foto) || foto <= 0) return bad('Data tidak valid.');
+  const ok = await db().query('SELECT 1 FROM sertifikat_file WHERE id = $1', [foto]);
+  if (!ok.length) return bad('File foto tidak ditemukan.', 404);
+  const res = await db().query('UPDATE sertifikat_ahli SET foto_id = $2, updated_at = now() WHERE id = $1 RETURNING id', [id, foto]);
+  if (!res.length) return bad('Data tidak ditemukan.', 404);
+  return NextResponse.json({ ok: true });
+}
+
 export async function DELETE(req) {
   if (!(await isUnlockedReq(req))) return bad('Terkunci. Buka kunci terlebih dahulu.', 423);
   const body = await req.json().catch(() => null);

@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import AutoFilter from '@/components/AutoFilter';
 import SertFileLink from '@/components/SertFileLink';
+import KartuModal from '@/components/KartuModal';
 import { fmtDate } from '@/lib/format';
 import { SIO_KEYS, loadSertifikat, sertParams } from '@/lib/sertifikat';
 import { SERT_BY_KEY, SERT_JENIS, SOON_DAYS, sertName, sisaText } from '@/lib/sertShared';
@@ -91,7 +92,7 @@ export default async function Page({ searchParams }) {
 
           <div className="row spread">
             <h2 className="sec">{isP ? 'Daftar SIO' : 'Daftar sertifikat'} ({data.rows.length})</h2>
-            {isP && data.rows.length > 0 && <Link className="btn primary noprint" href="/admin/sertifikat/kartu" target="_blank">Cetak semua kartu SIO aktif</Link>}
+            {isP && data.rows.length > 0 && <KartuModal cls="btn primary noprint" label="Cetak semua kartu SIO aktif" />}
           </div>
           <div className="tscroll uji-list">
             <table>
@@ -117,7 +118,7 @@ export default async function Page({ searchParams }) {
                     {isP && <td>{r.ada_sert ? <span className="pill st-ok">Ada</span> : <span className="pill st-exp">Belum ada</span>}</td>}
                     <td><span className={`pill st-${r.st.key === 'old' ? 'ok' : r.st.key}`}>{r.st.label}</span></td>
                     <td>{r.file_id ? <SertFileLink id={r.file_id} page={r.file_page || 1} /> : '–'}</td>
-                    {isP && <td className="noprint">{r.latest ? <Link className="btn sm" href={`/admin/sertifikat/kartu?id=${r.id}`} target="_blank">Cetak kartu</Link> : '–'}</td>}
+                    {isP && <td className="noprint">{r.latest ? <KartuModal id={r.id} /> : '–'}</td>}
                   </tr>
                 ))}
                 {!data.rows.length && (
